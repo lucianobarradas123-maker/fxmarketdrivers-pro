@@ -7,8 +7,9 @@ import type { Currency } from "@/lib/data/types";
 import { signed } from "@/lib/format";
 import { CURRENCIES_ORDER, rebase, type RiskDay, type StrengthDay } from "@/lib/history";
 import { riskLabel } from "@/lib/sentiment";
+import { rollingCotIndex, type CotWeek } from "@/lib/cot";
 
-type View = "sentimento" | "moedas";
+type View = "sentimento" | "moedas" | "cot";
 interface MacroRow {
   dia: string;
   moeda: Currency;
@@ -156,7 +157,7 @@ function Sentiment() {
       )}
       <Card className="flex flex-col gap-2 p-3">
         <CardHeader id="g-sent" title="Sentimento de risco (0 = medo extremo · 100 = ganância extrema)" tag="analise" />
-        {days.length ? <LineChart lines={main} hlines={ZONES} precision={0} ariaLabel="Gráfico do sentimento de risco ao longo do tempo" /> : <p className="py-16 text-center text-muted">{error ? "—" : "A carregar…"}</p>}
+        {days.length ? <LineChart lines={main} hlines={ZONES} precision={0} range={RANGE_0_100} ariaLabel="Gráfico do sentimento de risco ao longo do tempo" /> : <p className="py-16 text-center text-muted">{error ? "—" : "A carregar…"}</p>}
       </Card>
       {showParts && days.length > 0 && (
         <Card className="flex flex-col gap-2 p-3">
@@ -290,6 +291,118 @@ function Currencies({ initial }: { initial: Currency[] }) {
   );
 }
 
+const RANGE_0_100: [number, number] = [0, 100];
+const COT_PERIODS = [
+  ["6M", 182],
+  ["1A", 365],
+  ["3A", 1100],
+] as const;
+const PARTICIPANTS = [
+  ["spec", "Especuladores"],
+  ["lev", "Fundos alavancados"],
+  ["am", "Gestores de ativos"],
+] as const;
+const COT_ZONES: HLine[] = [
+  { value: 90, color: "#5aa9ff", label: "extremo comprador" },
+  { value: 10, color: "#f5a04a", label: "extremo vendedor" },
+];
+
+function CotHistory({ initial }: { initial: Currency[] }) {
+  const { data, error } = useJson<{ weeks: Record<Currency, CotWeek[]>; lastDate: string; source: string }>("/api/historico/cot", true);
+  const [sel, setSel] = useState<Currency[]>(initial.length ? initial : ["AUD", "JPY"]);
+  const [period, setPeriod] = useState<string>("1A");
+  const [measure, setMeasure] = useState<"indice" | "liquido">("indice");
+  const [who, setWho] = useState<"spec" | "lev" | "am">("spec");
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("vista", "cot");
+    url.searchParams.set("moedas", sel.join(","));
+    window.history.replaceState(null, "", url);
+  }, [sel]);
+
+  const toggle = (c: Currency) => setSel((s) => (s.includes(c) ? (s.length > 1 ? s.filter((x) => x !== c) : s) : [...s, c]));
+  const from = since(COT_PERIODS.find(([k]) => k === period)![1]);
+
+  const lines: LineDef[] = useMemo(() => {
+    if (!data) return [];
+    return sel.map((c) => {
+      const w = data.weeks[c].filter((x) => x[who] !== null);
+      const vals = w.map((x) => x[who] as number);
+      const ys = measure === "indice" ? rollingCotIndex(vals) : vals;
+      return {
+        name: c,
+        color: CURRENCY_COLOR[c],
+        data: w.map((x, i) => ({ time: x.date, value: ys[i] })).filter((p): p is { time: string; value: number } => p.value !== null && p.time >= from),
+      };
+    });
+  }, [data, sel, who, measure, from]);
+  const hl = useMemo<HLine[]>(() => (measure === "indice" ? COT_ZONES : [{ value: 0, color: "#3a4654", label: "" }]), [measure]);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <div role="group" aria-label="Moedas a comparar" className="flex flex-wrap gap-1.5">
+          {CURRENCIES_ORDER.map((c) => {
+            const on = sel.includes(c);
+            return (
+              <button
+                key={c}
+                aria-pressed={on}
+                onClick={() => toggle(c)}
+                className={`num min-h-11 min-w-14 cursor-pointer rounded-lg border px-3 text-sm font-semibold transition-colors ${on ? "border-transparent text-bg" : "border-line-strong text-muted hover:text-ink"}`}
+                style={on ? { background: CURRENCY_COLOR[c] } : undefined}
+              >
+                {c}
+              </button>
+            );
+          })}
+        </div>
+        <Chips label="Período" options={COT_PERIODS} value={period} onChange={setPeriod} />
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <div role="radiogroup" aria-label="Medida" className="flex min-h-11 overflow-hidden rounded-lg border border-line-strong">
+          {(
+            [
+              ["indice", "Índice COT (0–100)"],
+              ["liquido", "Posição líquida (contratos)"],
+            ] as const
+          ).map(([k, l]) => (
+            <button key={k} role="radio" aria-checked={measure === k} onClick={() => setMeasure(k)} className={`cursor-pointer px-3 text-sm font-semibold ${measure === k ? "bg-surface-2 text-ink" : "text-muted hover:text-ink"}`}>
+              {l}
+            </button>
+          ))}
+        </div>
+        <label className="flex flex-col gap-1 text-xs text-muted">
+          Participantes
+          <select value={who} onChange={(e) => setWho(e.target.value as typeof who)} className="min-h-11 rounded-lg border border-line-strong bg-bg px-3 text-[14px] text-ink">
+            {PARTICIPANTS.map(([k, l]) => (
+              <option key={k} value={k}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {error && <p role="alert" className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">{error}</p>}
+      <Card className="flex flex-col gap-2 p-3">
+        <CardHeader
+          id="g-cot"
+          title={measure === "indice" ? "Índice COT (0 = mais vendidos em 3 anos · 100 = mais comprados)" : "Posição líquida (contratos de futuros)"}
+          tag="informacao"
+          help="Posicionamento semanal nos futuros de moedas (CFTC). O índice COT compara a posição de cada semana com o mínimo e o máximo das 156 semanas anteriores. Acima de 90 ou abaixo de 10 = extremo: o mercado está 'cheio' de um lado, o que costuma anteceder viragens. Fora dos extremos, o posicionamento tende a acompanhar a tendência."
+        />
+        {lines.some((l) => l.data.length) ? (
+          <LineChart lines={lines} hlines={hl} precision={0} range={measure === "indice" ? RANGE_0_100 : undefined} ariaLabel="Gráfico do posicionamento COT ao longo do tempo" />
+        ) : (
+          <p className="py-16 text-center text-muted">{error ? "—" : "A carregar…"}</p>
+        )}
+      </Card>
+      {data && <p className="text-[11px] text-faint">{data.source} Último relatório: {fmtDate(data.lastDate)}.</p>}
+    </div>
+  );
+}
+
 export function HistoryView() {
   const [view, setView] = useState<View>("sentimento");
   const [initial, setInitial] = useState<Currency[]>([]);
@@ -300,7 +413,7 @@ export function HistoryView() {
     const v = q.get("vista");
     const m = (q.get("moedas") ?? "").split(",").filter((c): c is Currency => (CURRENCIES_ORDER as string[]).includes(c));
     /* eslint-disable react-hooks/set-state-in-effect -- leitura única do endereço */
-    if (v === "moedas" || v === "sentimento") setView(v);
+    if (v === "moedas" || v === "sentimento" || v === "cot") setView(v);
     setInitial(m);
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -320,6 +433,7 @@ export function HistoryView() {
           [
             ["sentimento", "Sentimento de risco"],
             ["moedas", "Moedas"],
+            ["cot", "COT"],
           ] as const
         ).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={view === k} onClick={() => choose(k)} className={`min-h-11 cursor-pointer px-4 text-sm font-semibold ${view === k ? "bg-surface-2 text-ink" : "text-muted hover:text-ink"}`}>
@@ -327,7 +441,7 @@ export function HistoryView() {
           </button>
         ))}
       </div>
-      {ready && (view === "sentimento" ? <Sentiment /> : <Currencies initial={initial} />)}
+      {ready && (view === "sentimento" ? <Sentiment /> : view === "moedas" ? <Currencies initial={initial} /> : <CotHistory initial={initial} />)}
     </div>
   );
 }

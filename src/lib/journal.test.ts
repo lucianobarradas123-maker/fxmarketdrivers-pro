@@ -63,3 +63,11 @@ describe("estatísticas", () => {
     expect(dim.keyOf(t(1, { contexto: { retail: { longPct: 85, shortPct: 15, extreme: true, contrarian: "venda" } } }))).toBe("Contra a maioria");
   });
 });
+
+describe("estatística COT", () => {
+  it("agrupa pela leitura do COT na entrada", () => {
+    const dim = DIMENSIONS.find((d) => d.id === "cot")!;
+    expect(dim.keyOf(t(1, { contexto: { cot: { base: 2, quote: 50, read: "contra um extremo" } } }))).toBe("Contra um extremo");
+    expect(dim.keyOf(t(1))).toBeNull(); // operações antigas, sem COT guardado
+  });
+});

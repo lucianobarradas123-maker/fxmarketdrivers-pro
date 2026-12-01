@@ -36,6 +36,7 @@ function ContextLine({ t }: { t: Trade }) {
     c.risk && `sentimento ${c.risk.label.toLowerCase()} (${c.risk.index})`,
     c.retail && `retalho ${c.retail.longPct}% compra`,
     c.eventsSoon ? `${c.eventsSoon} evento(s) < 2h` : null,
+    c.cot && c.cot.read !== "sem extremo" ? `COT ${c.cot.read}` : null,
   ].filter(Boolean);
   const failed = t.checklist.filter((x) => x.status === "falha").length;
   const ok = t.checklist.filter((x) => x.status === "ok").length;

@@ -7,6 +7,7 @@ import { Disclaimer, PageHeader } from "@/components/ui/PageHeader";
 import { getMacro, MACRO_META } from "@/lib/macro/build";
 import { getReadings } from "@/lib/macro/readings";
 import { getRiskSentimentSafe } from "@/lib/sentiment-data";
+import { getCotSafe } from "@/lib/cot-data";
 import { after } from "next/server";
 import { recordStrength } from "@/lib/history-data";
 import { STANCE_POINTS } from "@/lib/macro/score";
@@ -20,7 +21,7 @@ function fmt(iso: string) {
 
 /** Parte que depende do utilizador (as suas leituras dos bancos centrais) — carrega dentro de Suspense. */
 async function Currencies() {
-  const [risk, readings] = await Promise.all([getRiskSentimentSafe(), getReadings()]);
+  const [risk, readings, cot] = await Promise.all([getRiskSentimentSafe(), getReadings(), getCotSafe()]);
   const currencies = getMacro(risk, readings);
   const supabase = await createClient();
   after(() =>
@@ -34,7 +35,7 @@ async function Currencies() {
       <RiskPanel risk={risk} />
       <section aria-label="Moedas" className="fade-in grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4">
         {currencies.map((c, i) => (
-          <CurrencyCard key={c.code} c={c} rank={i + 1} riskLabel={risk?.label ?? null} />
+          <CurrencyCard key={c.code} c={c} rank={i + 1} riskLabel={risk?.label ?? null} cot={cot?.summaries[c.code] ?? null} />
         ))}
       </section>
     </>
@@ -66,7 +67,7 @@ export default function Page() {
       <Suspense fallback={<Card><p className="text-muted">A carregar…</p></Card>}>
         <Currencies />
       </Suspense>
-      <Disclaimer source="Fontes: OCDE (inflação, desemprego) · bancos centrais e imprensa (decisões) · CBOE (VIX) · Twelve Data (SPY, AUD/JPY, ouro)" />
+      <Disclaimer source="Fontes: OCDE (inflação, desemprego) · bancos centrais e imprensa (decisões) · CBOE (VIX) · Twelve Data (SPY, AUD/JPY, ouro) · CFTC (COT, semanal)" />
     </>
   );
 }

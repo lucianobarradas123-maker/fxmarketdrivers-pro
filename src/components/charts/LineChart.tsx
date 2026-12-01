@@ -23,6 +23,7 @@ export function LineChart({
   height = 360,
   precision = 1,
   suffix = "",
+  range,
   ariaLabel,
 }: {
   lines: LineDef[];
@@ -30,6 +31,8 @@ export function LineChart({
   height?: number;
   precision?: number;
   suffix?: string;
+  /** Escala fixa (ex.: [0, 100] para índices). */
+  range?: [number, number];
   ariaLabel: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -55,6 +58,7 @@ export function LineChart({
         priceLineVisible: false,
         lastValueVisible: true,
         title: l.name,
+        ...(range ? { autoscaleInfoProvider: () => ({ priceRange: { minValue: range[0], maxValue: range[1] } }) } : {}),
       });
       s.setData(l.data.map((p) => ({ time: p.time as Time, value: p.value })));
       if (i === 0)
@@ -66,7 +70,7 @@ export function LineChart({
       chart.remove();
       chartRef.current = null;
     };
-  }, [lines, hlines, precision, suffix]);
+  }, [lines, hlines, precision, suffix, range]);
 
   return <div ref={ref} style={{ height }} className="w-full" role="img" aria-label={ariaLabel} />;
 }

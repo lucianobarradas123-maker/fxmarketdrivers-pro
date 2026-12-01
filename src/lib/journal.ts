@@ -38,6 +38,7 @@ export interface EntryContext {
   retail?: { longPct: number; shortPct: number; extreme: boolean; contrarian?: "compra" | "venda" } | null;
   eventsSoon?: number;
   price?: number;
+  cot?: { base: number | null; quote: number | null; read: "a favor de um extremo" | "contra um extremo" | "sem extremo" } | null;
 }
 
 export interface ChecklistItem {
@@ -183,4 +184,14 @@ export const DIMENSIONS: { id: string; title: string; question: string; keyOf: (
     },
   },
   { id: "par", title: "Par", question: "Em que pares tens melhores resultados?", keyOf: (t) => t.par },
+  {
+    id: "cot",
+    title: "COT (especuladores)",
+    question: "Operar contra extremos do COT resulta para ti?",
+    keyOf: (t) => {
+      const r = t.contexto.cot?.read;
+      if (!r) return null;
+      return r === "contra um extremo" ? "Contra um extremo" : r === "a favor de um extremo" ? "A favor de um extremo" : "Sem extremo";
+    },
+  },
 ];

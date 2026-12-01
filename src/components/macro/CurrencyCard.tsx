@@ -5,6 +5,8 @@ import type { getMacro } from "@/lib/macro/build";
 import { STANCE_LABEL, STANCE_POINTS } from "@/lib/macro/score";
 import { RISK_BETA } from "@/lib/sentiment";
 import { ReadingEditor } from "./ReadingEditor";
+import { CotBlock } from "./CotBlock";
+import type { CotSummary } from "@/lib/cot";
 import Link from "next/link";
 
 type C = ReturnType<typeof getMacro>[number];
@@ -64,7 +66,7 @@ function riskRole(beta: number) {
   return "moeda-refúgio";
 }
 
-export function CurrencyCard({ c, rank, riskLabel }: { c: C; rank: number; riskLabel: string | null }) {
+export function CurrencyCard({ c, rank, riskLabel, cot }: { c: C; rank: number; riskLabel: string | null; cot: CotSummary | null }) {
   const unDelta = Math.round((c.macro.unemployment.value - c.macro.unemployment.sixMonthsAgo) * 10) / 10;
   return (
     <article aria-labelledby={`cur-${c.code}`} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
@@ -163,6 +165,8 @@ export function CurrencyCard({ c, rank, riskLabel }: { c: C; rank: number; riskL
         </div>
       </section>
 
+      <CotBlock s={cot} />
+
       <footer className="mt-auto flex flex-wrap gap-x-3 gap-y-1 border-t border-line-soft pt-3 text-xs text-faint">
         <span>Fontes:</span>
         <a href={c.macro.inflation.url} target="_blank" rel="noreferrer" className="text-up-soft hover:text-ink">
@@ -170,6 +174,9 @@ export function CurrencyCard({ c, rank, riskLabel }: { c: C; rank: number; riskL
         </a>
         <a href={c.macro.unemployment.url} target="_blank" rel="noreferrer" className="text-up-soft hover:text-ink">
           OCDE (desemprego)
+        </a>
+        <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noreferrer" className="text-up-soft hover:text-ink">
+          CFTC (COT)
         </a>
         {c.sources.map((s) => (
           <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="text-up-soft hover:text-ink">

@@ -6,6 +6,7 @@ import { decimal, euros, signed } from "@/lib/format";
 import { PAIRS } from "@/lib/pairs";
 import { positionSize, type PositionResult } from "@/lib/risk";
 import { RegisterTrade } from "./RegisterTrade";
+import { cotTradeRead, type CotZone } from "@/lib/cot";
 
 interface Market {
   pair: string;
@@ -19,6 +20,7 @@ interface Market {
   trend: "ascendente" | "descendente" | "lateral";
   macro: { base: number; quote: number; divergence: number; bias: "altista" | "baixista" | "neutro"; alignment: string };
   risk: { index: number; label: string; pairBeta: number } | null;
+  cot: { date: string; base: { index: number | null; zone: CotZone }; quote: { index: number | null; zone: CotZone } } | null;
   retail: {
     longPct: number;
     shortPct: number;
@@ -189,6 +191,10 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
   const applicable = checks.filter((c) => c.status !== "info");
   const passed = applicable.filter((c) => c.status === "ok").length;
 
+  // COT: estás a juntar-te ao lado já cheio (extremo) ou a ir contra ele?
+  const cotRead = market?.cot ? cotTradeRead(side, market.cot.base.zone, market.cot.quote.zone) : null;
+  const [baseCur, quoteCur] = pair.split("/");
+
   // Exposição ao sentimento: comprar o par = comprar a base e vender a cotada.
   const riskExposure = market?.risk ? (side === "compra" ? 1 : -1) * market.risk.pairBeta : 0;
   const riskWarning =
@@ -331,6 +337,18 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
           ) : (
             <p className="text-muted">{loading ? "A avaliar…" : "—"}</p>
           )}
+          {cotRead === "a favor de um extremo" && (
+            <p className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">
+              <span className="font-semibold">COT: </span>
+              estás do mesmo lado de um posicionamento extremo dos especuladores — o lado já está cheio e costuma anteceder viragens.
+            </p>
+          )}
+          {cotRead === "contra um extremo" && (
+            <p className="rounded-md border border-up-line bg-up/10 px-3 py-2 text-[13px] text-up-soft">
+              <span className="font-semibold">COT: </span>
+              vais contra um posicionamento extremo dos especuladores (zona onde costumam acontecer viragens). Confirma com a técnica.
+            </p>
+          )}
           {riskWarning && (
             <p className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">
               <span className="font-semibold">Sentimento de risco: </span>
@@ -357,6 +375,12 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
               <div className="flex flex-col">
                 <dt className="text-xs text-muted">Tendência diária</dt>
                 <dd>{market.trend}</dd>
+              </div>
+              <div className="flex flex-col">
+                <dt className="text-xs text-muted">COT especuladores (índice 3 anos)</dt>
+                <dd className="num">
+                  {market.cot ? `${baseCur} ${market.cot.base.index ?? "—"} · ${quoteCur} ${market.cot.quote.index ?? "—"}` : "indisponível"}
+                </dd>
               </div>
               <div className="flex flex-col">
                 <dt className="text-xs text-muted">Retalho (Myfxbook)</dt>
@@ -402,6 +426,7 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
                 ? { longPct: market.retail.longPct, shortPct: market.retail.shortPct, extreme: market.retail.read.extreme, contrarian: market.retail.read.contrarian }
                 : null,
               eventsSoon: soonEvents.length,
+              cot: market.cot ? { base: market.cot.base.index, quote: market.cot.quote.index, read: cotTradeRead(side, market.cot.base.zone, market.cot.quote.zone) } : null,
               price: market.price,
             }}
             checklist={checks.map((c) => ({ label: c.label, status: c.status }))}

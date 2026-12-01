@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { RISK_BETA } from "@/lib/sentiment";
 import { getRiskSentimentSafe } from "@/lib/sentiment-data";
 import { getRetailSentimentSafe } from "@/lib/retail-data";
+import { getCotSafe } from "@/lib/cot-data";
 import { readRetail } from "@/lib/retail";
 
 export async function GET(request: NextRequest) {
@@ -24,13 +25,14 @@ export async function GET(request: NextRequest) {
   const [base, quote] = currenciesOf(pair);
 
   try {
-    const [series, eur, upcoming, risk, retail, readings] = await Promise.all([
+    const [series, eur, upcoming, risk, retail, readings, cot] = await Promise.all([
       dailyBars(pair),
       eurRateFor(pair),
       getUpcoming(1, "alto"),
       getRiskSentimentSafe(),
       getRetailSentimentSafe(),
       getReadings(),
+      getCotSafe(),
     ]);
     const retailPair = retail?.pairs[pair] ?? null;
     // Limite de pedidos por minuto: 429 para a interface voltar a tentar sozinha.
@@ -67,6 +69,13 @@ export async function GET(request: NextRequest) {
       vol: volLevel(atr, atrAvg),
       trend,
       macro: { base: b.total, quote: q.total, divergence, bias, alignment: alignment(bias, trend) },
+      cot: cot
+        ? {
+            date: cot.lastDate,
+            base: { index: cot.summaries[base].specIndex, zone: cot.summaries[base].zone },
+            quote: { index: cot.summaries[quote].specIndex, zone: cot.summaries[quote].zone },
+          }
+        : null,
       retail: retailPair ? { ...retailPair, read: readRetail(retailPair), fetchedAt: retail!.fetchedAt } : null,
       risk: risk ? { index: risk.index, label: risk.label, pairBeta: RISK_BETA[base] - RISK_BETA[quote] } : null,
       events: upcoming.events

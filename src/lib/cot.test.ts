@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { cotIndex, cotTradeRead, cotZone, rollingCotIndex, summarizeCot, type CotWeek } from "./cot";
+
+describe("índice COT", () => {
+  const ramp = Array.from({ length: 160 }, (_, i) => i * 100); // posição a subir sempre
+  it("máximo da janela → 100; mínimo → 0", () => {
+    expect(cotIndex(ramp)).toBe(100);
+    expect(cotIndex([...ramp].reverse())).toBe(0);
+  });
+  it("usa só as últimas 156 semanas", () => {
+    const v = [999_999, ...Array.from({ length: 156 }, (_, i) => (i % 2 ? 0 : 100))];
+    expect(cotIndex(v)).toBe(0); // o pico antigo fica fora da janela
+  });
+  it("pouco histórico → indefinido", () => expect(cotIndex([1, 2, 3])).toBeNull());
+  it("zonas de extremo a 10/90", () => {
+    expect(cotZone(5)).toBe("extremo vendedor");
+    expect(cotZone(90)).toBe("extremo comprador");
+    expect(cotZone(50)).toBe("normal");
+    expect(cotZone(null)).toBe("normal");
+  });
+});
+
+describe("resumo semanal", () => {
+  it("posição, variação semanal e detalhe TFF", () => {
+    const weeks: CotWeek[] = Array.from({ length: 30 }, (_, i) => ({ date: `w${i}`, spec: -i * 1000, lev: i * 10, am: null, oi: 500_000 }));
+    const s = summarizeCot("AUD", weeks)!;
+    expect(s.spec).toBe(-29000);
+    expect(s.specChange).toBe(-1000);
+    expect(s.zone).toBe("extremo vendedor");
+    expect(s.lev).toEqual({ net: 290, index: 100 });
+    expect(s.am).toBeNull();
+  });
+});
+
+describe("leitura da operação face ao COT", () => {
+  it("vender AUD/USD com AUD em extremo vendedor = a favor do extremo (lado cheio)", () => {
+    expect(cotTradeRead("venda", "extremo vendedor", "normal")).toBe("a favor de um extremo");
+  });
+  it("comprar AUD/USD com AUD em extremo vendedor = contra o extremo", () => {
+    expect(cotTradeRead("compra", "extremo vendedor", "normal")).toBe("contra um extremo");
+  });
+  it("cotada também conta: comprar EUR/JPY com JPY em extremo comprador = contra o extremo", () => {
+    expect(cotTradeRead("compra", "normal", "extremo comprador")).toBe("contra um extremo");
+  });
+  it("sinais opostos anulam-se", () => {
+    expect(cotTradeRead("compra", "extremo comprador", "extremo comprador")).toBe("sem extremo");
+  });
+});
+
+describe("índice COT ao longo do tempo", () => {
+  it("cada semana só usa o passado", () => {
+    const v = Array.from({ length: 40 }, (_, i) => i); // sempre a subir
+    const r = rollingCotIndex(v);
+    expect(r[10]).toBeNull(); // menos de 26 semanas
+    expect(r[30]).toBe(100); // em cada semana, é o máximo até então
+  });
+});

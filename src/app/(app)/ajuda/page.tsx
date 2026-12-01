@@ -117,6 +117,7 @@ export default function AjudaPage() {
             ["ATR", "Amplitude média de 14 velas, em pips.", "Stop abaixo de 0,5× ATR (diário) costuma ser apanhado pelo ruído."],
             ["Sentimento de risco (0–100)", "VIX, S&P 500, AUD/JPY e ouro face à média de 50 dias.", "Medo favorece JPY, CHF e USD; ganância favorece AUD, NZD e CAD."],
             ["Retalho", "% de traders de retalho comprados/vendidos (Myfxbook).", "Útil em extremos (≥ 70%): estar do lado contrário costuma ser melhor."],
+            ["COT (índice 0–100)", "Posição líquida dos especuladores nos futuros, face ao mínimo (0) e máximo (100) dos últimos 3 anos.", "Fora dos extremos acompanha a tendência; ≤ 10 ou ≥ 90 = lado cheio, costuma anteceder viragens. Dados semanais (3 dias de atraso): contexto de swing."],
             ["R", "Resultado em múltiplos do risco.", "+1R = ganhaste o que arriscaste. Permite comparar operações de tamanhos diferentes."],
           ]}
         />
@@ -132,6 +133,7 @@ export default function AjudaPage() {
             ["Conversão do pip para EUR", "BCE (taxas de referência)", "Diária (~16h CET)", "Diferença tipicamente < 0,2% no valor do pip."],
             ["VIX", "CBOE", "Diária", "Parte do sentimento de risco."],
             ["Retalho", "Myfxbook", "Cache de 1 hora", "Contas de retalho ligadas ao Myfxbook."],
+            ["COT", "CFTC (Legacy e TFF)", "Semanal: dados de terça, publicados à sexta ~20h30 (Lisboa)", "Futuros CME; o USD usa o índice do dólar (ICE)."],
             ["Eventos", "Tu (manual)", "Semanal", "Lista pré-definida por moeda."],
           ]}
         />
@@ -144,7 +146,7 @@ export default function AjudaPage() {
             ["Vercel (Hobby)", "Alojamento da app", "Grátis", "Só para uso pessoal e não comercial."],
             ["Supabase (Free)", "Base de dados, login, capturas", "Grátis", "500 MB de dados, 1 GB de imagens; sem cópias recuperáveis (exporta tu); pausa após 7 dias sem uso (evitado por uma tarefa automática)."],
             ["Twelve Data (Basic)", "Preços", "Grátis", "8 pedidos/min e 800/dia (a app usa cache; se o limite for atingido, tenta de novo sozinha)."],
-            ["OCDE, BCE, CBOE", "Macro, conversão, VIX", "Grátis", "—"],
+            ["OCDE, BCE, CBOE, CFTC", "Macro, conversão, VIX, COT", "Grátis", "—"],
             ["Myfxbook", "Sentimento do retalho", "Grátis", "Usa as credenciais da tua conta Myfxbook (guardadas só na Vercel)."],
             ["Anthropic (Claude)", "Análise de discursos", "Pago por uso: ~0,05–0,30 $ por análise", "Respeita o limite mensal que definiste na consola da Anthropic."],
             ["GitHub", "Código e tarefas automáticas", "Grátis", "—"],
