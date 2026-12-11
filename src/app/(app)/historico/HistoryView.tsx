@@ -7,7 +7,8 @@ import type { Currency } from "@/lib/data/types";
 import { signed } from "@/lib/format";
 import { CURRENCIES_ORDER, rebase, type RiskDay, type StrengthDay } from "@/lib/history";
 import { riskLabel } from "@/lib/sentiment";
-import { rollingCotIndex, type CotWeek } from "@/lib/cot";
+import { rollingCotIndex, weeklyFlows, type CotWeek, type FlowKind } from "@/lib/cot";
+import { CotFlowChart } from "@/components/charts/CotFlowChart";
 
 type View = "sentimento" | "moedas" | "cot";
 interface MacroRow {
@@ -311,7 +312,7 @@ function CotHistory({ initial }: { initial: Currency[] }) {
   const { data, error } = useJson<{ weeks: Record<Currency, CotWeek[]>; lastDate: string; source: string }>("/api/historico/cot", true);
   const [sel, setSel] = useState<Currency[]>(initial.length ? initial : ["AUD", "JPY"]);
   const [period, setPeriod] = useState<string>("1A");
-  const [measure, setMeasure] = useState<"indice" | "liquido">("indice");
+  const [measure, setMeasure] = useState<"indice" | "liquido" | "fluxos">("indice");
   const [who, setWho] = useState<"spec" | "lev" | "am">("spec");
 
   useEffect(() => {
@@ -325,7 +326,7 @@ function CotHistory({ initial }: { initial: Currency[] }) {
   const from = since(COT_PERIODS.find(([k]) => k === period)![1]);
 
   const lines: LineDef[] = useMemo(() => {
-    if (!data) return [];
+    if (!data || measure === "fluxos") return [];
     return sel.map((c) => {
       const w = data.weeks[c].filter((x) => x[who] !== null);
       const vals = w.map((x) => x[who] as number);
@@ -365,7 +366,8 @@ function CotHistory({ initial }: { initial: Currency[] }) {
           {(
             [
               ["indice", "Índice COT (0–100)"],
-              ["liquido", "Posição líquida (contratos)"],
+              ["liquido", "Posição líquida"],
+              ["fluxos", "Compras vs vendas"],
             ] as const
           ).map(([k, l]) => (
             <button key={k} role="radio" aria-checked={measure === k} onClick={() => setMeasure(k)} className={`cursor-pointer px-3 text-sm font-semibold ${measure === k ? "bg-surface-2 text-ink" : "text-muted hover:text-ink"}`}>
@@ -385,7 +387,20 @@ function CotHistory({ initial }: { initial: Currency[] }) {
         </label>
       </div>
       {error && <p role="alert" className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">{error}</p>}
-      <Card className="flex flex-col gap-2 p-3">
+      {measure === "fluxos" && data && (
+        <>
+          <p className="text-[13px] text-ink-2">
+            Decompõe a variação semanal da posição líquida: <strong className="text-ink">compras abertas ou fechadas</strong> e{" "}
+            <strong className="text-ink">vendas abertas ou fechadas</strong>. Uma subida feita de fecho de vendas (short covering) é mais frágil do que uma
+            subida feita de compras novas.
+          </p>
+          {sel.slice(0, 3).map((c) => (
+            <CotFlows key={c} code={c} weeks={data.weeks[c]} who={who} from={from} />
+          ))}
+          {sel.length > 3 && <p className="text-xs text-faint">Nesta medida mostram-se as 3 primeiras moedas selecionadas.</p>}
+        </>
+      )}
+      <Card className={`flex flex-col gap-2 p-3 ${measure === "fluxos" ? "hidden" : ""}`}>
         <CardHeader
           id="g-cot"
           title={measure === "indice" ? "Índice COT (0 = mais vendidos em 3 anos · 100 = mais comprados)" : "Posição líquida (contratos de futuros)"}
@@ -400,6 +415,61 @@ function CotHistory({ initial }: { initial: Currency[] }) {
       </Card>
       {data && <p className="text-[11px] text-faint">{data.source} Último relatório: {fmtDate(data.lastDate)}.</p>}
     </div>
+  );
+}
+
+const FLOW_STYLE: Record<FlowKind, string> = {
+  "novas compras": "text-up-soft",
+  "compras e fecho de vendas": "text-up-soft",
+  "compras superam novas vendas": "text-up-soft",
+  "fecho de vendas": "text-ink",
+  "novas vendas": "text-down-soft",
+  "vendas e fecho de compras": "text-down-soft",
+  "vendas superam novas compras": "text-down-soft",
+  "fecho de compras": "text-ink",
+  "fecho de compras e de vendas": "text-muted",
+  "sem alteração": "text-muted",
+};
+const nf = (x: number) => new Intl.NumberFormat("pt-PT", { signDisplay: "exceptZero" }).format(x);
+
+function CotFlows({ code, weeks, who, from }: { code: Currency; weeks: CotWeek[]; who: "spec" | "lev" | "am"; from: string }) {
+  const flows = useMemo(() => weeklyFlows(weeks, who).filter((f) => f.date >= from), [weeks, who, from]);
+  if (!flows.length) return <p className="text-[13px] text-muted">{code}: sem dados para este participante.</p>;
+  const recent = flows.slice(-8).reverse();
+  return (
+    <Card className="flex flex-col gap-3 p-3">
+      <CardHeader
+        id={`fl-${code}`}
+        title={`${code} · compras vs vendas por semana`}
+        tag="informacao"
+        help="Painel de cima: variação da posição líquida (= compras − vendas). Meio: compras abertas (+) ou fechadas (−). Baixo: vendas abertas (+) ou fechadas (−). Ex.: a líquida sobe porque se fecham muitas vendas (short covering) e não porque entram compras novas."
+      />
+      <CotFlowChart flows={flows} ariaLabel={`Gráfico das compras e vendas semanais no ${code}`} />
+      <div className="overflow-x-auto">
+        <table className="num w-full min-w-[520px] text-[13px]">
+          <thead>
+            <tr className="text-left text-xs text-faint">
+              <th className="py-1 font-normal">Semana</th>
+              <th className="py-1 text-right font-normal">Δ líquida</th>
+              <th className="py-1 text-right font-normal">Compras</th>
+              <th className="py-1 text-right font-normal">Vendas</th>
+              <th className="py-1 pl-4 font-normal">O que explicou</th>
+            </tr>
+          </thead>
+          <tbody>
+            {recent.map((f) => (
+              <tr key={f.date} className="border-t border-line-soft">
+                <td className="py-1.5">{fmtDate(f.date)}</td>
+                <td className={`py-1.5 text-right ${f.dNet > 0 ? "text-up" : f.dNet < 0 ? "text-down" : ""}`}>{nf(f.dNet)}</td>
+                <td className="py-1.5 text-right">{nf(f.dLong)}</td>
+                <td className="py-1.5 text-right">{nf(f.dShort)}</td>
+                <td className={`py-1.5 pl-4 font-sans ${FLOW_STYLE[f.kind]}`}>{f.kind}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
   );
 }
 

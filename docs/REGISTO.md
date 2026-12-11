@@ -90,6 +90,7 @@ _Última atualização: 06/11/2026 · Fase atual: 5 — Desenvolvimento · Fase 
 | D75 | COT da CFTC (API pública, sem chave): Legacy (especuladores = medida principal) + TFF (fundos alavancados, gestores de ativos) como detalhe; 8 contratos (USD = índice do dólar ICE) | Aprovado pelo utilizador. |
 | D76 | Índice COT = posição líquida entre mínimo (0) e máximo (100) das últimas 156 semanas; extremos ≤ 10 / ≥ 90; histórico calculado só com semanas anteriores | Leitura padrão do mercado. |
 | D77 | COT fora da pontuação de força (posicionamento ≠ fundamentos); aparece no Macro, Histórico, Pré-operação (avisos "a favor/contra um extremo") e Diário (estatística) | Aprovado pelo utilizador. |
+| D78 | COT guarda posições brutas (compras e vendas) por participante; Δlíquida = Δcompras − Δvendas, classificada (ex.: "fecho de vendas" = short covering) | Pedido do utilizador: distinguir compras novas de vendas fechadas. |
 | D8 | Diário com registo manual rápido na 1.ª versão; importação MT fica para depois | Com 1–2 operações/semana, registo manual é viável e mais rico. |
 
 ## Conceito em formação
@@ -139,6 +140,7 @@ e mede com dados reais o que funciona (ou não) para o utilizador.
 - [x] Fase 6: segurança (função 2FA privada, CSP, npm audit 0), desempenho (LCP ~1,1 s em telemóvel lento), acessibilidade (0 violações), páginas de erro em PT, "Pares" na barra do telemóvel
 - [x] Fase 7: exportação dos dados (JSON completo e CSV para Excel) + lembrete mensal no painel; tarefa automática para o Supabase não pausar; manual de utilização com custos e limites (página /ajuda)
 - [ ] SMTP próprio (opcional, utilizador)
+- [x] COT — compras vs vendas (pedido do utilizador): decomposição semanal da posição líquida em compras/vendas abertas e fechadas, por participante; classificação automática; gráfico de 3 painéis + tabela de 8 semanas no Histórico; linha "na semana" no Macro; 106 testes
 - [x] COT (pedido do utilizador): posicionamento dos especuladores (Legacy) + detalhe TFF por moeda no Macro; separador COT no Histórico (índice 3 anos ou contratos, por participante); contexto e avisos na pré-operação; 11.ª estatística no diário; 102 testes
 - [x] Histórico (pedido do utilizador): sentimento de risco recalculado 2 anos; força das moedas pelo preço (12 meses, 7 pares vs USD); força macro registada diariamente desde 19/11/2026; página /historico com comparação de moedas; botões "Ver histórico" no painel, Macro e em cada moeda; 91 testes
 - [ ] Painel e "Pares em destaque": passar a usar tendência e ATR reais (hoje ainda de exemplo)

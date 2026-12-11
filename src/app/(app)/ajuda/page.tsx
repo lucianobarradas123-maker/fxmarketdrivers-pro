@@ -118,6 +118,7 @@ export default function AjudaPage() {
             ["Sentimento de risco (0–100)", "VIX, S&P 500, AUD/JPY e ouro face à média de 50 dias.", "Medo favorece JPY, CHF e USD; ganância favorece AUD, NZD e CAD."],
             ["Retalho", "% de traders de retalho comprados/vendidos (Myfxbook).", "Útil em extremos (≥ 70%): estar do lado contrário costuma ser melhor."],
             ["COT (índice 0–100)", "Posição líquida dos especuladores nos futuros, face ao mínimo (0) e máximo (100) dos últimos 3 anos.", "Fora dos extremos acompanha a tendência; ≤ 10 ou ≥ 90 = lado cheio, costuma anteceder viragens. Dados semanais (3 dias de atraso): contexto de swing."],
+            ["COT: compras vs vendas", "Decompõe a variação semanal da posição líquida em compras abertas/fechadas e vendas abertas/fechadas.", "Subida por compras novas = convicção; subida por fecho de vendas (short covering) = mais frágil. O mesmo, ao contrário, nas descidas."],
             ["R", "Resultado em múltiplos do risco.", "+1R = ganhaste o que arriscaste. Permite comparar operações de tamanhos diferentes."],
           ]}
         />

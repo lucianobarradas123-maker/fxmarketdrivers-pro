@@ -40,12 +40,17 @@ export async function getCot(): Promise<CotData | { error: string }> {
       const cur = byCode[r.cftc_contract_market_code];
       if (!cur) continue;
       const t = tffKey.get(`${r.cftc_contract_market_code}|${r.report_date_as_yyyy_mm_dd}`);
+      const g = (long: string, short: string) => ({ long: Number(long), short: Number(short) });
+      const spec = g(r.noncomm_positions_long_all, r.noncomm_positions_short_all);
+      const lev = t ? g(t.lev_money_positions_long, t.lev_money_positions_short) : null;
+      const am = t ? g(t.asset_mgr_positions_long, t.asset_mgr_positions_short) : null;
       weeks[cur].push({
         date: r.report_date_as_yyyy_mm_dd.slice(0, 10),
-        spec: Number(r.noncomm_positions_long_all) - Number(r.noncomm_positions_short_all),
-        lev: t ? Number(t.lev_money_positions_long) - Number(t.lev_money_positions_short) : null,
-        am: t ? Number(t.asset_mgr_positions_long) - Number(t.asset_mgr_positions_short) : null,
+        spec: spec.long - spec.short,
+        lev: lev ? lev.long - lev.short : null,
+        am: am ? am.long - am.short : null,
         oi: Number(r.open_interest_all),
+        gross: { spec, lev, am },
       });
     }
     const summaries = {} as Record<Currency, CotSummary>;

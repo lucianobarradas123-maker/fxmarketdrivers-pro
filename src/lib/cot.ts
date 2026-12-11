@@ -26,6 +26,81 @@ export interface CotWeek {
   lev: number | null; // fundos alavancados (TFF), líquido
   am: number | null; // gestores de ativos (TFF), líquido
   oi: number; // contratos em aberto
+  /** Posições brutas (compras e vendas) de cada participante, para decompor as variações (D78). */
+  gross: {
+    spec: { long: number; short: number };
+    lev: { long: number; short: number } | null;
+    am: { long: number; short: number } | null;
+  };
+}
+
+export type Participant = "spec" | "lev" | "am";
+
+/** O que explicou a variação da posição líquida numa semana. */
+export type FlowKind =
+  | "novas compras"
+  | "fecho de vendas"
+  | "compras e fecho de vendas"
+  | "compras superam novas vendas"
+  | "novas vendas"
+  | "fecho de compras"
+  | "vendas e fecho de compras"
+  | "vendas superam novas compras"
+  | "fecho de compras e de vendas"
+  | "sem alteração";
+
+export interface WeekFlow {
+  date: string;
+  dNet: number; // variação da posição líquida = dLong − dShort
+  dLong: number; // + compras abertas · − compras fechadas
+  dShort: number; // + vendas abertas · − vendas fechadas
+  kind: FlowKind;
+  /** Parte da variação líquida explicada pelas compras (0–100%); o resto vem das vendas. */
+  longShare: number | null;
+}
+
+/**
+ * Classifica a variação: por exemplo, a líquida sobe +17 mil porque se fecharam 32 mil vendas
+ * (short covering) apesar de se fecharem 15 mil compras → "fecho de vendas".
+ */
+export function classifyFlow(dLong: number, dShort: number): FlowKind {
+  const dNet = dLong - dShort;
+  if (dNet === 0 && dLong === 0) return "sem alteração";
+  if (dNet > 0) {
+    if (dLong > 0 && dShort < 0) return "compras e fecho de vendas";
+    if (dLong > 0 && dShort > 0) return "compras superam novas vendas";
+    if (dLong > 0) return "novas compras";
+    return "fecho de vendas"; // dLong ≤ 0: a subida vem só do fecho de vendas
+  }
+  if (dNet < 0) {
+    if (dShort > 0 && dLong < 0) return "vendas e fecho de compras";
+    if (dShort > 0 && dLong > 0) return "vendas superam novas compras";
+    if (dShort > 0) return "novas vendas";
+    return "fecho de compras"; // dShort ≤ 0: a descida vem só do fecho de compras
+  }
+  return dLong < 0 ? "fecho de compras e de vendas" : "sem alteração";
+}
+
+/** Fluxos semanais (compras vs vendas) de um participante. */
+export function weeklyFlows(weeks: CotWeek[], who: Participant): WeekFlow[] {
+  const out: WeekFlow[] = [];
+  for (let i = 1; i < weeks.length; i++) {
+    const a = weeks[i - 1].gross[who];
+    const b = weeks[i].gross[who];
+    if (!a || !b) continue;
+    const dLong = b.long - a.long;
+    const dShort = b.short - a.short;
+    const total = Math.abs(dLong) + Math.abs(dShort);
+    out.push({
+      date: weeks[i].date,
+      dNet: dLong - dShort,
+      dLong,
+      dShort,
+      kind: classifyFlow(dLong, dShort),
+      longShare: total ? Math.round((Math.abs(dLong) / total) * 100) : null,
+    });
+  }
+  return out;
 }
 
 /** Índice COT: posição líquida atual entre o mínimo (0) e o máximo (100) da janela. */
@@ -55,6 +130,8 @@ export interface CotSummary {
   lev: { net: number; index: number | null } | null;
   am: { net: number; index: number | null } | null;
   oi: number;
+  /** Decomposição da última semana dos especuladores (compras vs vendas). */
+  flow: WeekFlow | null;
 }
 
 export function summarizeCot(code: Currency, weeks: CotWeek[]): CotSummary | null {
@@ -74,6 +151,7 @@ export function summarizeCot(code: Currency, weeks: CotWeek[]): CotSummary | nul
     lev: last.lev === null ? null : { net: last.lev, index: cotIndex(levs) },
     am: last.am === null ? null : { net: last.am, index: cotIndex(ams) },
     oi: last.oi,
+    flow: weeklyFlows(weeks.slice(-2), "spec")[0] ?? null,
   };
 }
 

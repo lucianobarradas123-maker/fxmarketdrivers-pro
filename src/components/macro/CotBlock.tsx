@@ -38,6 +38,12 @@ export function CotBlock({ s }: { s: CotSummary | null }) {
               {n(s.spec)} <span className="text-xs text-muted">({n(s.specChange)} na semana)</span>
             </span>
           </div>
+          {s.flow && s.flow.kind !== "sem alteração" && (
+            <p className="text-xs text-muted">
+              Na semana: compras <span className="num text-ink-2">{n(s.flow.dLong)}</span> · vendas <span className="num text-ink-2">{n(s.flow.dShort)}</span> →{" "}
+              <span className="font-semibold text-ink">{s.flow.kind}</span>
+            </p>
+          )}
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs text-muted">Índice COT (3 anos)</span>
             <span className="num text-[13px] font-semibold">{s.specIndex ?? "—"}</span>
