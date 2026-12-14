@@ -123,6 +123,14 @@ export async function dailyBarsBatch(pairs: string[], count = 100): Promise<Reco
   }
 }
 
+/** Séries de vários símbolos num único pedido, sem tratamento (1 crédito por símbolo). Lança erro. */
+export async function fetchSeriesBatch(symbols: string[], interval: string, count: number): Promise<Record<string, SeriesValues>> {
+  const data = await td<Record<string, { status?: string; values?: SeriesValues }>>(
+    `/time_series?symbol=${encodeURIComponent(symbols.join(","))}&interval=${interval}&outputsize=${count}&timezone=UTC`,
+  );
+  return Object.fromEntries(symbols.filter((s) => data[s]?.values && data[s].status !== "error").map((s) => [s, data[s].values!]));
+}
+
 /** Barras diárias completas de dias úteis de vários símbolos num único pedido (1 crédito por símbolo). Lança erro. */
 export async function fetchDailyBatch(pairs: string[], count = 100, minBars = 50): Promise<Record<string, Bar[]>> {
   if (pairs.length < 2) throw new Error("O pedido em lote precisa de pelo menos 2 símbolos");

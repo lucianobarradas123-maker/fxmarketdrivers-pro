@@ -9,8 +9,9 @@ import { CURRENCIES_ORDER, rebase, type RiskDay, type StrengthDay } from "@/lib/
 import { riskLabel } from "@/lib/sentiment";
 import { rollingCotIndex, weeklyFlows, type CotWeek, type FlowKind } from "@/lib/cot";
 import { CotFlowChart } from "@/components/charts/CotFlowChart";
+import { Seasonality } from "./Seasonality";
 
-type View = "sentimento" | "moedas" | "cot";
+type View = "sentimento" | "moedas" | "cot" | "sazonalidade";
 interface MacroRow {
   dia: string;
   moeda: Currency;
@@ -483,7 +484,7 @@ export function HistoryView() {
     const v = q.get("vista");
     const m = (q.get("moedas") ?? "").split(",").filter((c): c is Currency => (CURRENCIES_ORDER as string[]).includes(c));
     /* eslint-disable react-hooks/set-state-in-effect -- leitura única do endereço */
-    if (v === "moedas" || v === "sentimento" || v === "cot") setView(v);
+    if (v === "moedas" || v === "sentimento" || v === "cot" || v === "sazonalidade") setView(v);
     setInitial(m);
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -504,6 +505,7 @@ export function HistoryView() {
             ["sentimento", "Sentimento de risco"],
             ["moedas", "Moedas"],
             ["cot", "COT"],
+            ["sazonalidade", "Sazonalidade"],
           ] as const
         ).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={view === k} onClick={() => choose(k)} className={`min-h-11 cursor-pointer px-4 text-sm font-semibold ${view === k ? "bg-surface-2 text-ink" : "text-muted hover:text-ink"}`}>
@@ -511,7 +513,16 @@ export function HistoryView() {
           </button>
         ))}
       </div>
-      {ready && (view === "sentimento" ? <Sentiment /> : view === "moedas" ? <Currencies initial={initial} /> : <CotHistory initial={initial} />)}
+      {ready &&
+        (view === "sentimento" ? (
+          <Sentiment />
+        ) : view === "moedas" ? (
+          <Currencies initial={initial} />
+        ) : view === "cot" ? (
+          <CotHistory initial={initial} />
+        ) : (
+          <Seasonality />
+        ))}
     </div>
   );
 }

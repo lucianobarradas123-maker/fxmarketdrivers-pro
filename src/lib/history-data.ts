@@ -7,7 +7,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Currency } from "@/lib/data/types";
 import { priceStrength, riskHistory, USD_LEGS, type Point, type RiskDay, type StrengthDay } from "@/lib/history";
-import { fetchDailyBatch, fetchDailyBars } from "@/lib/market";
+import { fetchDailyBatch, fetchDailyBars, fetchSeriesBatch } from "@/lib/market";
+import type { MonthlyPoint } from "@/lib/seasonality";
 
 const VIX_URL = "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv";
 
@@ -102,4 +103,29 @@ export async function getMacroHistory(supabase: SupabaseClient): Promise<MacroHi
   const { data, error } = await supabase.from("historico_forca").select("dia, moeda, total, dados, banco, risco").order("dia").limit(5000);
   if (error) throw new Error("Não foi possível ler o histórico da força macro.");
   return (data ?? []).map((r) => ({ ...r, total: Number(r.total), dados: Number(r.dados), banco: Number(r.banco), risco: Number(r.risco) })) as MacroHistoryRow[];
+}
+
+/**
+ * Fechos mensais dos 7 pares contra o USD (~25 anos) para a sazonalidade (D79).
+ * Exclui o mês em curso (incompleto). Cache de dias: os dados mensais mudam uma vez por mês.
+ */
+export async function getMonthlyLegs(): Promise<{ legs: Record<string, MonthlyPoint[]>; fetchedAt: string } | { error: string }> {
+  "use cache";
+  cacheTag("sazonalidade");
+  try {
+    const pairs = Object.values(USD_LEGS).map((l) => l.pair);
+    const raw = await fetchSeriesBatch(pairs, "1month", 300);
+    const current = new Date().toISOString().slice(0, 7);
+    const legs: Record<string, MonthlyPoint[]> = {};
+    for (const p of pairs) {
+      const pts = (raw[p] ?? []).map((v) => ({ month: v.datetime.slice(0, 7), close: Number(v.close) })).filter((x) => x.close > 0 && x.month < current);
+      if (pts.length < 60) throw new Error(`Histórico mensal insuficiente para ${p}`);
+      legs[p] = pts.sort((a, b) => a.month.localeCompare(b.month));
+    }
+    cacheLife("days");
+    return { legs, fetchedAt: new Date().toISOString() };
+  } catch (e) {
+    cacheLife("minutes");
+    return { error: e instanceof Error ? e.message : "Erro desconhecido" };
+  }
 }
