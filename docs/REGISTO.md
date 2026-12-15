@@ -141,7 +141,7 @@ e mede com dados reais o que funciona (ou não) para o utilizador.
 - [x] Fase 6: segurança (função 2FA privada, CSP, npm audit 0), desempenho (LCP ~1,1 s em telemóvel lento), acessibilidade (0 violações), páginas de erro em PT, "Pares" na barra do telemóvel
 - [x] Fase 7: exportação dos dados (JSON completo e CSV para Excel) + lembrete mensal no painel; tarefa automática para o Supabase não pausar; manual de utilização com custos e limites (página /ajuda)
 - [ ] SMTP próprio (opcional, utilizador)
-- [x] Sazonalidade (pedido do utilizador): separador no Histórico com mapa de calor 8 moedas × 12 meses, cartões "Este mês"/"Próximo mês", vista por par (28 pares) com barras e % de anos em alta; 112 testes
+- [x] Sazonalidade (pedido do utilizador): separador no Histórico com mapa de calor 8 moedas × 12 meses, cartões "Este mês"/"Próximo mês", vista por par (28 pares) com barras e % de anos em alta; 112 testes — testado pelo utilizador
 - [x] COT — compras vs vendas (pedido do utilizador): decomposição semanal da posição líquida em compras/vendas abertas e fechadas, por participante; classificação automática; gráfico de 3 painéis + tabela de 8 semanas no Histórico; linha "na semana" no Macro; 106 testes
 - [x] COT (pedido do utilizador): posicionamento dos especuladores (Legacy) + detalhe TFF por moeda no Macro; separador COT no Histórico (índice 3 anos ou contratos, por participante); contexto e avisos na pré-operação; 11.ª estatística no diário; 102 testes
 - [x] Histórico (pedido do utilizador): sentimento de risco recalculado 2 anos; força das moedas pelo preço (12 meses, 7 pares vs USD); força macro registada diariamente desde 19/11/2026; página /historico com comparação de moedas; botões "Ver histórico" no painel, Macro e em cada moeda; 91 testes
