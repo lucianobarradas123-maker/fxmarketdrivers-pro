@@ -1,6 +1,6 @@
 {
   "source": "OCDE (OECD Data Explorer, sdmx.oecd.org)",
-  "fetchedAt": "2026-12-11T07:18:28.713Z",
+  "fetchedAt": "2026-12-17T19:18:42.132Z",
   "kind": "fim-de-dia",
   "currencies": {
     "USD": {
@@ -36,7 +36,7 @@
     "GBP": {
       "inflation": {
         "value": 3.6,
-        "period": "2026-10",
+        "period": "2026-11",
         "measure": "IHPC",
         "url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/USA+GBR+AUS+NZL.M+Q.N+HICP.CPI.PA._T.N.GY?lastNObservations=1"
       },
