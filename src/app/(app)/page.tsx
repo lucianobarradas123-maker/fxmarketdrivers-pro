@@ -18,6 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 import { dailyBarsBatch } from "@/lib/market";
 import { getRetailSentimentSafe } from "@/lib/retail-data";
 import { getRiskSentimentSafe } from "@/lib/sentiment-data";
+import { getAlerts } from "@/lib/alerts-data";
 
 /** Depende das leituras do utilizador → carrega dentro de Suspense. */
 async function Dashboard() {
@@ -26,7 +27,8 @@ async function Dashboard() {
   const batch = await dailyBarsBatch(featured.map((f) => f.pair));
   if ("error" in batch) console.error("Preços dos pares em destaque indisponíveis:", batch.error);
   const d = getDashboard(risk, retail, readings, "error" in batch ? null : batch);
-  const [settings, { now, trades }] = await Promise.all([getSettings(), getTrades(1)]);
+  const [settings, { now, trades }, alerts] = await Promise.all([getSettings(), getTrades(1), getAlerts()]);
+  const fresh = alerts.alerts.filter((a) => !a.seen);
   const remind = needsBackupReminder(settings?.ultima_exportacao ?? null, trades.length > 0, now);
   // Guarda a força macro de hoje para o histórico (depois de a página ser enviada; não a atrasa).
   const supabase = await createClient();
@@ -45,6 +47,19 @@ async function Dashboard() {
             Exportar agora →
           </Link>
         </p>
+      )}
+      {fresh.length > 0 && (
+        <Link
+          href="/alertas"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line-strong px-4 py-2.5 text-[13px] text-ink-2 transition-colors hover:bg-surface"
+        >
+          <span className="num rounded-full bg-down px-2 text-[12px] font-bold text-bg">{fresh.length}</span>
+          <span className="min-w-0 flex-1 truncate">
+            {fresh.length === 1 ? "Alerta novo" : "Alertas novos"}: {fresh.slice(0, 2).map((a) => a.title).join(" · ")}
+            {fresh.length > 2 ? " …" : ""}
+          </span>
+          <span className="font-semibold text-up-soft">Ver alertas →</span>
+        </Link>
       )}
       <StatCards d={d} />
       <div className="flex flex-wrap items-stretch gap-4">

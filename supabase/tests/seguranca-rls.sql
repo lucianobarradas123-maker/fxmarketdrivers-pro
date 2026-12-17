@@ -63,6 +63,14 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated', 'aal', 'aal1')::text, true);
   select count(*) into n from public.historico_forca; r := r || ' | B vê histórico de A=' || n;
 
+  -- Revisões semanais e alertas vistos: B não vê os de A
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  insert into public.revisoes_semanais (semana, analise, operacoes, modelo) values (date_trunc('week', now())::date, '{}', 1, 'teste');
+  insert into public.alertas_vistos (chave) values ('cot:JPY:teste');
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  select count(*) into n from public.revisoes_semanais; r := r || ' | B vê revisões de A=' || n;
+  select count(*) into n from public.alertas_vistos; r := r || ' | B vê alertas de A=' || n;
+
   -- Capturas: B não pode guardar ficheiros na pasta de A, mas pode na sua
   begin
     insert into storage.objects (bucket_id, name, owner) values ('capturas', a::text || '/x.png', b);

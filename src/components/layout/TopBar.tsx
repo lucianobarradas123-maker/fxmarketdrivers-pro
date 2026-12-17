@@ -7,12 +7,12 @@ import { DataStatus } from "@/components/ui/DataStatus";
 import { NAV_ITEMS, isActive } from "./nav-items";
 import { MACRO_META } from "@/lib/macro/meta";
 
-export function TopBar() {
-  return <TopBarView pathname={usePathname()} />;
+export function TopBar({ bell }: { bell?: React.ReactNode }) {
+  return <TopBarView pathname={usePathname()} bell={bell} />;
 }
 
 /** Versão sem hooks: também usada como conteúdo provisório enquanto o endereço da página não é conhecido. */
-export function TopBarView({ pathname }: { pathname: string }) {
+export function TopBarView({ pathname, bell }: { pathname: string; bell?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bar/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-7 gap-y-3 px-4 py-3 sm:px-8">
@@ -40,6 +40,7 @@ export function TopBarView({ pathname }: { pathname: string }) {
         </nav>
         <div className="flex-1" />
         <DataStatus meta={MACRO_META} prefix="Macro: OCDE" />
+        {bell}
         <Link
           href="/conta"
           aria-label="Conta e segurança"

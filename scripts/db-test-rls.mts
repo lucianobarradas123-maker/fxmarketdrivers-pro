@@ -28,6 +28,8 @@ const EXPECTED = [
   "A 2FA sem código vê=0",
   "A 2FA com código vê=1",
   "moeda inválida=recusada",
+  "B vê revisões de A=0",
+  "B vê alertas de A=0",
 ];
 
 const query = readFileSync(new URL("../supabase/tests/seguranca-rls.sql", import.meta.url), "utf8");

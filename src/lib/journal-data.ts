@@ -3,6 +3,7 @@ import "server-only";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { ChecklistItem, EntryContext } from "@/lib/journal";
+import type { StoredReview } from "@/lib/review/schema";
 
 export interface Settings {
   saldo: number;
@@ -63,4 +64,22 @@ export async function captureUrl(path: string): Promise<string | null> {
   const supabase = await createClient();
   const { data } = await supabase.storage.from("capturas").createSignedUrl(path, 600);
   return data?.signedUrl ?? null;
+}
+
+export interface WeeklyReviewRow {
+  semana: string;
+  operacoes: number;
+  criada_em: string;
+  analise: StoredReview;
+}
+
+/** Revisões semanais guardadas (mais recentes primeiro). */
+export async function getReviews(limit = 12): Promise<WeeklyReviewRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("revisoes_semanais").select("semana, operacoes, criada_em, analise").order("semana", { ascending: false }).limit(limit);
+  if (error) {
+    console.error("Revisões semanais indisponíveis:", error.message);
+    return [];
+  }
+  return (data ?? []) as WeeklyReviewRow[];
 }

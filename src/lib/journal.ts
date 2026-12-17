@@ -39,6 +39,7 @@ export interface EntryContext {
   eventsSoon?: number;
   price?: number;
   cot?: { base: number | null; quote: number | null; read: "a favor de um extremo" | "contra um extremo" | "sem extremo" } | null;
+  seasonal?: { avg: number; positivePct: number; years: number; read: "a favor" | "contra" | "sem padrão" } | null;
 }
 
 export interface ChecklistItem {
@@ -192,6 +193,16 @@ export const DIMENSIONS: { id: string; title: string; question: string; keyOf: (
       const r = t.contexto.cot?.read;
       if (!r) return null;
       return r === "contra um extremo" ? "Contra um extremo" : r === "a favor de um extremo" ? "A favor de um extremo" : "Sem extremo";
+    },
+  },
+  {
+    id: "sazonalidade",
+    title: "Sazonalidade",
+    question: "Operar a favor do padrão sazonal do mês ajuda?",
+    keyOf: (t) => {
+      const r = t.contexto.seasonal?.read;
+      if (!r) return null;
+      return r === "a favor" ? "A favor do padrão" : r === "contra" ? "Contra o padrão" : "Sem padrão";
     },
   },
 ];

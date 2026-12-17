@@ -83,6 +83,10 @@ export default function AjudaPage() {
             atualizas a tua leitura (botão &quot;Editar leitura&quot; ou &quot;Aplicar sugestão&quot;).
           </li>
           <li>Painel: vê os pares em destaque — são o ponto de partida para a semana.</li>
+          <li>
+            <L href="/alertas">Alertas</L> (o sino no topo): COT em extremo, retalho ≥ 70% e mudanças de 1 ponto ou mais na força macro. Marca-os como vistos
+            depois de os leres.
+          </li>
         </ol>
         <p>
           <strong className="text-ink">Antes de cada operação</strong>
@@ -99,6 +103,10 @@ export default function AjudaPage() {
         <p>
           <strong className="text-ink">Depois de sair</strong>: no <L href="/diario">Diário</L>, &quot;Fechar operação&quot; com o preço de saída, se seguiste o plano e o
           que aprendeste.
+        </p>
+        <p>
+          <strong className="text-ink">Ao fim de semana</strong>: no <L href="/diario">Diário</L>, &quot;Rever semana com IA&quot; — o que correu bem, o que
+          melhorar, padrões, disciplina (1 a 5) e um foco para a semana seguinte.
         </p>
         <p>
           <strong className="text-ink">Uma vez por mês</strong>: atualiza o saldo da conta (Diário → Definições), exporta uma cópia de segurança (
@@ -120,6 +128,7 @@ export default function AjudaPage() {
             ["COT (índice 0–100)", "Posição líquida dos especuladores nos futuros, face ao mínimo (0) e máximo (100) dos últimos 3 anos.", "Fora dos extremos acompanha a tendência; ≤ 10 ou ≥ 90 = lado cheio, costuma anteceder viragens. Dados semanais (3 dias de atraso): contexto de swing."],
             ["COT: compras vs vendas", "Decompõe a variação semanal da posição líquida em compras abertas/fechadas e vendas abertas/fechadas.", "Subida por compras novas = convicção; subida por fecho de vendas (short covering) = mais frágil. O mesmo, ao contrário, nas descidas."],
             ["Sazonalidade", "Desempenho médio de cada moeda (face às outras 7) ou de um par em cada mês, nos últimos 10, 15 ou 20 anos completos.", "Vale mais a consistência (★ = ≥ 70% dos anos na mesma direção) do que a média, que pode vir de um só ano. É contexto, não sinal: confirma com macro e técnica."],
+            ["Sazonalidade na pré-operação", "O padrão do par no mês atual e no seguinte (15 anos); aviso quando vais contra (ou a favor) de um padrão ★.", "Contexto: um padrão sazonal nunca justifica sozinho uma entrada. O diário mostra se o respeitar te ajuda."],
             ["R", "Resultado em múltiplos do risco.", "+1R = ganhaste o que arriscaste. Permite comparar operações de tamanhos diferentes."],
           ]}
         />
@@ -151,11 +160,11 @@ export default function AjudaPage() {
             ["Twelve Data (Basic)", "Preços", "Grátis", "8 pedidos/min e 800/dia (a app usa cache; se o limite for atingido, tenta de novo sozinha)."],
             ["OCDE, BCE, CBOE, CFTC", "Macro, conversão, VIX, COT", "Grátis", "—"],
             ["Myfxbook", "Sentimento do retalho", "Grátis", "Usa as credenciais da tua conta Myfxbook (guardadas só na Vercel)."],
-            ["Anthropic (Claude)", "Análise de discursos", "Pago por uso: ~0,05–0,30 $ por análise", "Respeita o limite mensal que definiste na consola da Anthropic."],
+            ["Anthropic (Claude)", "Análise de discursos e revisão semanal", "Pago por uso: ~0,05–0,30 $ por análise ou revisão", "Respeita o limite mensal que definiste na consola da Anthropic."],
             ["GitHub", "Código e tarefas automáticas", "Grátis", "—"],
           ]}
         />
-        <p>Custo mensal típico: só a IA — com 10 a 20 análises por mês, menos de 3 €.</p>
+        <p>Custo mensal típico: só a IA — com 10 a 20 análises e 4 revisões semanais por mês, menos de 4 €.</p>
       </Section>
 
       <Section id="seguranca" title="Segurança e cópias de segurança">

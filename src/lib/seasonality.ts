@@ -97,3 +97,12 @@ export function isConsistent(s: MonthStat): "alta" | "baixa" | null {
   if (s.positivePct <= 30) return "baixa";
   return null;
 }
+
+export type SeasonalRead = "a favor" | "contra" | "sem padrão";
+
+/** A operação vai a favor ou contra o padrão consistente do mês? (sem padrão consistente → "sem padrão") */
+export function seasonalTradeRead(side: "compra" | "venda", s: MonthStat): SeasonalRead {
+  const c = isConsistent(s);
+  if (!c) return "sem padrão";
+  return (c === "alta") === (side === "compra") ? "a favor" : "contra";
+}

@@ -7,6 +7,11 @@ import { PAIRS } from "@/lib/pairs";
 import { positionSize, type PositionResult } from "@/lib/risk";
 import { RegisterTrade } from "./RegisterTrade";
 import { cotTradeRead, type CotZone } from "@/lib/cot";
+import { MONTHS_PT, seasonalTradeRead, type MonthStat } from "@/lib/seasonality";
+
+type SeasonStat = MonthStat & { consistent: "alta" | "baixa" | null };
+const MONTH_FULL = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2).replace(".", ",")}%`;
 
 interface Market {
   pair: string;
@@ -21,6 +26,7 @@ interface Market {
   macro: { base: number; quote: number; divergence: number; bias: "altista" | "baixista" | "neutro"; alignment: string };
   risk: { index: number; label: string; pairBeta: number } | null;
   cot: { date: string; base: { index: number | null; zone: CotZone }; quote: { index: number | null; zone: CotZone } } | null;
+  seasonal: { current: SeasonStat; next: SeasonStat } | null;
   retail: {
     longPct: number;
     shortPct: number;
@@ -195,6 +201,10 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
   const cotRead = market?.cot ? cotTradeRead(side, market.cot.base.zone, market.cot.quote.zone) : null;
   const [baseCur, quoteCur] = pair.split("/");
 
+  // Sazonalidade (D80): a operação vai a favor ou contra o padrão consistente deste mês?
+  const season = market?.seasonal ?? null;
+  const seasonRead = season ? seasonalTradeRead(side, season.current) : null;
+
   // Exposição ao sentimento: comprar o par = comprar a base e vender a cotada.
   const riskExposure = market?.risk ? (side === "compra" ? 1 : -1) * market.risk.pairBeta : 0;
   const riskWarning =
@@ -349,6 +359,20 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
               vais contra um posicionamento extremo dos especuladores (zona onde costumam acontecer viragens). Confirma com a técnica.
             </p>
           )}
+          {season && seasonRead === "contra" && (
+            <p className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">
+              <span className="font-semibold">Sazonalidade: </span>
+              vais contra o padrão de {MONTH_FULL[season.current.month]} — o {pair} {season.current.consistent === "alta" ? "subiu" : "desceu"} em{" "}
+              {season.current.consistent === "alta" ? season.current.positivePct : 100 - season.current.positivePct}% dos últimos {season.current.years} anos.
+            </p>
+          )}
+          {season && seasonRead === "a favor" && (
+            <p className="rounded-md border border-up-line bg-up/10 px-3 py-2 text-[13px] text-up-soft">
+              <span className="font-semibold">Sazonalidade: </span>
+              estás a favor do padrão de {MONTH_FULL[season.current.month]} ({pair} {season.current.consistent === "alta" ? "subiu" : "desceu"} em{" "}
+              {season.current.consistent === "alta" ? season.current.positivePct : 100 - season.current.positivePct}% dos últimos {season.current.years} anos). É contexto, não sinal.
+            </p>
+          )}
           {riskWarning && (
             <p className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">
               <span className="font-semibold">Sentimento de risco: </span>
@@ -391,6 +415,21 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
                 <dd>{market.risk ? `${market.risk.label} (${market.risk.index}/100)` : "indisponível"}</dd>
               </div>
               <div className="flex flex-col">
+                <dt className="text-xs text-muted">Sazonalidade (15 anos)</dt>
+                <dd className="num">
+                  {season ? (
+                    <>
+                      {MONTHS_PT[season.current.month]} {pct(season.current.avg)} · {season.current.positivePct}%↑{season.current.consistent ? " ★" : ""}
+                      <span className="block text-xs text-muted">
+                        {MONTHS_PT[season.next.month]} {pct(season.next.avg)} · {season.next.positivePct}%↑{season.next.consistent ? " ★" : ""}
+                      </span>
+                    </>
+                  ) : (
+                    "indisponível"
+                  )}
+                </dd>
+              </div>
+              <div className="flex flex-col">
                 <dt className="text-xs text-muted">Macro vs. técnica</dt>
                 <dd>
                   {market.macro.bias} · {market.macro.alignment.toLowerCase()}
@@ -428,6 +467,7 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
               eventsSoon: soonEvents.length,
               cot: market.cot ? { base: market.cot.base.index, quote: market.cot.quote.index, read: cotTradeRead(side, market.cot.base.zone, market.cot.quote.zone) } : null,
               price: market.price,
+              seasonal: season ? { avg: season.current.avg, positivePct: season.current.positivePct, years: season.current.years, read: seasonalTradeRead(side, season.current) } : null,
             }}
             checklist={checks.map((c) => ({ label: c.label, status: c.status }))}
           />

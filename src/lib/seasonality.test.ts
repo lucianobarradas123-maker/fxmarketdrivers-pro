@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currencyMonthlyReturns, currencySeasonality, isConsistent, lastFullYears, pairSeasonality, type MonthlyPoint } from "./seasonality";
+import { currencyMonthlyReturns, currencySeasonality, isConsistent, lastFullYears, pairSeasonality, seasonalTradeRead, type MonthlyPoint } from "./seasonality";
 import { USD_LEGS } from "./history";
 
 /** 3 anos de dados em que o EUR/USD sobe 2% em todos os janeiros e fica igual nos restantes meses. */
@@ -47,5 +47,18 @@ describe("sazonalidade", () => {
     expect(isConsistent({ month: 0, avg: -1, positivePct: 20, years: 15, best: 1, worst: -3 })).toBe("baixa");
     expect(isConsistent({ month: 0, avg: 1, positivePct: 60, years: 15, best: 3, worst: -1 })).toBeNull();
     expect(isConsistent({ month: 0, avg: 1, positivePct: 100, years: 5, best: 3, worst: -1 })).toBeNull();
+  });
+});
+
+describe("seasonalTradeRead", () => {
+  const s = (positivePct: number, years = 15) => ({ month: 11, avg: 0.5, positivePct, years, best: 1, worst: -1 });
+  it("compra num mês de alta consistente = a favor; venda = contra", () => {
+    expect(seasonalTradeRead("compra", s(73))).toBe("a favor");
+    expect(seasonalTradeRead("venda", s(73))).toBe("contra");
+  });
+  it("venda num mês de baixa consistente = a favor", () => expect(seasonalTradeRead("venda", s(20))).toBe("a favor"));
+  it("sem consistência ou poucos anos = sem padrão", () => {
+    expect(seasonalTradeRead("compra", s(60))).toBe("sem padrão");
+    expect(seasonalTradeRead("compra", s(80, 5))).toBe("sem padrão");
   });
 });

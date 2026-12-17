@@ -5,7 +5,9 @@ import { Card, CardHeader, Label } from "@/components/ui/Card";
 import { Disclaimer, PageHeader } from "@/components/ui/PageHeader";
 import { decimal, euros, signed } from "@/lib/format";
 import { DIMENSIONS, groupBy, RELIABLE_SAMPLE, summarize, type ClosedTrade, type Summary } from "@/lib/journal";
-import { captureUrl, getSettings, getTrades, type Trade } from "@/lib/journal-data";
+import { captureUrl, getReviews, getSettings, getTrades, type Trade, type WeeklyReviewRow } from "@/lib/journal-data";
+import { addDays, weekStart } from "@/lib/review/week";
+import { ReviewForm } from "./ReviewForm";
 import { formatDay, formatTime } from "@/lib/time";
 import { deleteTrade } from "./actions";
 import { CloseTradeForm } from "./CloseTradeForm";
@@ -135,6 +137,93 @@ function GroupTable({ title, question, rows }: { title: string; question: string
   );
 }
 
+const shortDay = (day: string) => new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
+const weekLabel = (monday: string) => `${shortDay(monday)} – ${shortDay(addDays(monday, 6))}`;
+const CONF_STYLE = { baixa: "text-faint", média: "text-ink-2", alta: "text-up-soft" } as const;
+
+function ReviewView({ r }: { r: WeeklyReviewRow }) {
+  const a = r.analise;
+  const usd = (a.custo_tokens.entrada * 4 + a.custo_tokens.saida * 20) / 1_000_000;
+  return (
+    <div className="flex flex-col gap-3 text-[13px]">
+      <p className="text-[14px] leading-relaxed text-ink">{a.resumo}</p>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-up-line/60 p-3">
+          <span className="text-xs font-semibold tracking-wider text-up-soft uppercase">Correu bem</span>
+          <ul className="flex list-disc flex-col gap-1 pl-4 text-ink-2">{a.correu_bem.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+        <div className="flex flex-col gap-1.5 rounded-lg border border-down-line/60 p-3">
+          <span className="text-xs font-semibold tracking-wider text-down-soft uppercase">A melhorar</span>
+          <ul className="flex list-disc flex-col gap-1 pl-4 text-ink-2">{a.a_melhorar.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+      </div>
+      {a.padroes.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs tracking-wider text-muted uppercase">Padrões</span>
+          {a.padroes.map((p) => (
+            <p key={p.padrao} className="text-ink-2">
+              <span className="font-semibold text-ink">{p.padrao}</span> — {p.evidencia} <span className={`text-xs ${CONF_STYLE[p.confianca]}`}>(confiança {p.confianca})</span>
+            </p>
+          ))}
+        </div>
+      )}
+      <p className="text-ink-2">
+        <span className="text-xs tracking-wider text-muted uppercase">Disciplina </span>
+        <span className="num font-semibold text-ink">{"●".repeat(a.disciplina.nota)}{"○".repeat(5 - a.disciplina.nota)} {a.disciplina.nota}/5</span> — {a.disciplina.porque}
+      </p>
+      <p className="rounded-md border border-up-line bg-up/10 px-3 py-2 text-up-soft">
+        <span className="font-semibold">Foco para a próxima semana: </span>
+        {a.foco_proxima_semana}
+      </p>
+      <p className="text-xs text-faint">
+        {r.operacoes} operação(ões) · revista em {formatDay(r.criada_em)} · custo ≈ {usd.toFixed(2).replace(".", ",")} ${a.via_reserva ? " · respondida pelo modelo de reserva" : ""} · análise de IA:
+        pode errar, confirma com os teus números.
+      </p>
+    </div>
+  );
+}
+
+async function WeeklyReview({ trades }: { trades: Trade[] }) {
+  const reviews = await getReviews();
+  const done = new Set(reviews.map((r) => r.semana));
+  const mondays = [...new Set(trades.flatMap((t) => [t.aberta_em, t.fechada_em]).filter((x): x is string => !!x).map(weekStart))].sort().reverse().slice(0, 12);
+  const weeks = mondays.map((m) => ({ value: m, label: weekLabel(m), done: done.has(m) }));
+  const [latest, ...older] = reviews;
+  return (
+    <section aria-labelledby="revisao" className="flex flex-col gap-3">
+      <h2 id="revisao" className="text-lg font-semibold">
+        Revisão semanal
+      </h2>
+      <Card className="flex flex-col gap-4">
+        <CardHeader
+          id="rev"
+          title="Rever a semana com IA"
+          tag="analise"
+          help="A IA lê as operações da semana (contexto de entrada, checklist, emoção, motivo, resultado e lições) e as tuas estatísticas globais, e aponta o que correu bem, o que melhorar, padrões e a tua disciplina. Só corre quando carregas no botão. Não envia o saldo da conta."
+        />
+        <ReviewForm weeks={weeks} />
+        {latest && (
+          <div className="flex flex-col gap-2 border-t border-line-soft pt-4">
+            <span className="text-xs tracking-wider text-muted uppercase">Semana {weekLabel(latest.semana)}</span>
+            <ReviewView r={latest} />
+          </div>
+        )}
+        {older.map((r) => (
+          <details key={r.semana} className="rounded-lg border border-line">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-3 px-4 text-[13px]">
+              <span className="font-semibold">Semana {weekLabel(r.semana)}</span>
+              <span className="num text-xs text-muted">disciplina {r.analise.disciplina.nota}/5</span>
+            </summary>
+            <div className="border-t border-line-soft px-4 py-3">
+              <ReviewView r={r} />
+            </div>
+          </details>
+        ))}
+      </Card>
+    </section>
+  );
+}
+
 async function Journal() {
   const [{ trades }, settings] = await Promise.all([getTrades(), getSettings()]);
   const open = trades.filter((t) => t.estado === "aberta");
@@ -208,6 +297,12 @@ async function Journal() {
           </div>
         )}
       </section>
+
+      {trades.length > 0 && (
+        <Suspense fallback={<Card><p className="text-muted">A carregar as revisões…</p></Card>}>
+          <WeeklyReview trades={trades} />
+        </Suspense>
+      )}
 
       {closed.length > 0 && (
         <section aria-labelledby="historico" className="flex flex-col gap-3">

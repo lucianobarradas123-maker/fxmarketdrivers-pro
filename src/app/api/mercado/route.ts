@@ -13,6 +13,10 @@ import { getRiskSentimentSafe } from "@/lib/sentiment-data";
 import { getRetailSentimentSafe } from "@/lib/retail-data";
 import { getCotSafe } from "@/lib/cot-data";
 import { readRetail } from "@/lib/retail";
+import { getMonthlyLegs } from "@/lib/history-data";
+import { currencyMonthlyReturns, isConsistent, lastFullYears, pairSeasonality } from "@/lib/seasonality";
+
+const SEASONAL_YEARS = 15;
 
 export async function GET(request: NextRequest) {
   // Segunda barreira, além do proxy: exige sessão válida.
@@ -25,7 +29,7 @@ export async function GET(request: NextRequest) {
   const [base, quote] = currenciesOf(pair);
 
   try {
-    const [series, eur, upcoming, risk, retail, readings, cot] = await Promise.all([
+    const [series, eur, upcoming, risk, retail, readings, cot, monthly] = await Promise.all([
       dailyBars(pair),
       eurRateFor(pair),
       getUpcoming(1, "alto"),
@@ -33,6 +37,7 @@ export async function GET(request: NextRequest) {
       getRetailSentimentSafe(),
       getReadings(),
       getCotSafe(),
+      getMonthlyLegs(),
     ]);
     const retailPair = retail?.pairs[pair] ?? null;
     // Limite de pedidos por minuto: 429 para a interface voltar a tentar sozinha.
@@ -57,6 +62,16 @@ export async function GET(request: NextRequest) {
     const atrAvg = atrAverage(bars, pair);
     const last = bars[bars.length - 1];
 
+    // Sazonalidade (D80): o mês atual e o seguinte, nos últimos 15 anos completos. Opcional: se falhar, fica null.
+    let seasonal = null;
+    if (!("error" in monthly)) {
+      const now = new Date();
+      const stats = pairSeasonality(lastFullYears(currencyMonthlyReturns(monthly.legs), SEASONAL_YEARS, now.getUTCFullYear()), pair);
+      const m = now.getUTCMonth();
+      const pick = (i: number) => ({ ...stats[i], consistent: isConsistent(stats[i]) });
+      seasonal = { current: pick(m), next: pick((m + 1) % 12) };
+    }
+
     return NextResponse.json({
       pair,
       price: last.close,
@@ -76,6 +91,7 @@ export async function GET(request: NextRequest) {
             quote: { index: cot.summaries[quote].specIndex, zone: cot.summaries[quote].zone },
           }
         : null,
+      seasonal,
       retail: retailPair ? { ...retailPair, read: readRetail(retailPair), fetchedAt: retail!.fetchedAt } : null,
       risk: risk ? { index: risk.index, label: risk.label, pairBeta: RISK_BETA[base] - RISK_BETA[quote] } : null,
       events: upcoming.events
