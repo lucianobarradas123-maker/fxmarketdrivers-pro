@@ -139,7 +139,8 @@ export default function AjudaPage() {
           head={["Dado", "Fonte", "Atualização", "Nota"]}
           rows={[
             ["Inflação e desemprego", "OCDE", "Automática, segundas e quintas", "Publicados com 1–3 meses de atraso; a app marca “ANTIGO” se > 4 meses."],
-            ["Taxas e leitura dos bancos centrais", "Tu (manual)", "Após cada reunião", "Podes usar a análise de IA como apoio."],
+            ["Taxas de juro", "BIS (taxas de referência dos bancos centrais)", "Automática às segundas e quintas", "Atraso de alguns dias após cada reunião; o cartão de cada moeda mostra a data dos dados."],
+            ["Leitura dos bancos centrais", "Tu (manual)", "Após cada reunião", "Podes usar a análise de IA como apoio."],
             ["Preços (D1, H4, H1)", "Twelve Data", "D1 diária; H4/H1 a cada ~15 min", "Não são os preços da IC Markets (diferenças pequenas)."],
             ["Conversão do pip para EUR", "BCE (taxas de referência)", "Diária (~16h CET)", "Diferença tipicamente < 0,2% no valor do pip."],
             ["VIX", "CBOE", "Diária", "Parte do sentimento de risco."],
@@ -158,7 +159,7 @@ export default function AjudaPage() {
             ["Vercel (Hobby)", "Alojamento da app", "Grátis", "Só para uso pessoal e não comercial."],
             ["Supabase (Free)", "Base de dados, login, capturas", "Grátis", "500 MB de dados, 1 GB de imagens; sem cópias recuperáveis (exporta tu); pausa após 7 dias sem uso (evitado por uma tarefa automática)."],
             ["Twelve Data (Basic)", "Preços", "Grátis", "8 pedidos/min e 800/dia (a app usa cache; se o limite for atingido, tenta de novo sozinha)."],
-            ["OCDE, BCE, CBOE, CFTC", "Macro, conversão, VIX, COT", "Grátis", "—"],
+            ["OCDE, BIS, BCE, CBOE, CFTC", "Macro, taxas de juro, conversão, VIX, COT", "Grátis", "—"],
             ["Myfxbook", "Sentimento do retalho", "Grátis", "Usa as credenciais da tua conta Myfxbook (guardadas só na Vercel)."],
             ["Anthropic (Claude)", "Análise de discursos e revisão semanal", "Pago por uso: ~0,05–0,30 $ por análise ou revisão", "Respeita o limite mensal que definiste na consola da Anthropic."],
             ["GitHub", "Código e tarefas automáticas", "Grátis", "—"],

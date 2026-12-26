@@ -94,6 +94,7 @@ export function CurrencyCard({ c, rank, riskLabel, cot }: { c: C; rank: number; 
         <dl className="mt-1">
           <Row label="Taxa de juro">
             <span className="num">{c.rateLabel}</span>
+            <span className="text-muted"> · {c.rateSource.kind === "bis" ? `BIS, ${date(c.rateSource.asOf!)}` : "manual"}</span>
           </Row>
           <Row label={`Inflação (${c.macro.inflation.measure})`}>
             <span className="num">{decimal(c.macro.inflation.value, 1)}%</span>
@@ -117,7 +118,11 @@ export function CurrencyCard({ c, rank, riskLabel, cot }: { c: C; rank: number; 
             {c.lastDecision.text}
           </Row>
           <Row label="Próxima reunião">
-            <span className="num">{date(c.nextMeeting)}</span>
+            {c.rateSource.asOf && c.nextMeeting <= c.rateSource.asOf ? (
+              <span className="text-muted">a confirmar (a de {date(c.nextMeeting)} já passou)</span>
+            ) : (
+              <span className="num">{date(c.nextMeeting)}</span>
+            )}
           </Row>
         </dl>
       </section>

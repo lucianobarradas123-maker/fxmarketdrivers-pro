@@ -10,7 +10,8 @@
     "test": "vitest run",
     "data:macro": "NODE_USE_ENV_PROXY=1 node scripts/update-macro.mts",
     "db:migrate": "NODE_USE_ENV_PROXY=1 node scripts/db-migrate.mts",
-    "db:test": "NODE_USE_ENV_PROXY=1 node scripts/db-test-rls.mts"
+    "db:test": "NODE_USE_ENV_PROXY=1 node scripts/db-test-rls.mts",
+    "data:rates": "node scripts/update-rates.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

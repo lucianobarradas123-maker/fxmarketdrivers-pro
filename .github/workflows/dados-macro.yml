@@ -28,21 +28,25 @@ jobs:
       - run: npm ci
       - name: Obter dados da OCDE
         run: npm run data:macro
+      - name: Obter taxas de juro (BIS)
+        # Se o BIS falhar, mantém as taxas anteriores e continua (os dados da OCDE são guardados na mesma).
+        continue-on-error: true
+        run: npm run data:rates
       - name: Validar (testes)
         run: npm test
       - name: Guardar se houver dados novos
         run: |
-          if git diff --quiet -- src/data/macro-snapshot.json; then
+          if git diff --quiet -- src/data/macro-snapshot.json src/data/policy-rates.json; then
             echo "Sem dados novos."
             exit 0
           fi
           # Só a data de recolha mudou? Não vale a pena publicar.
-          if [ "$(git diff -U0 -- src/data/macro-snapshot.json | grep -cE '^[+-] ' )" -le 2 ] && git diff -U0 -- src/data/macro-snapshot.json | grep -qE '^\+.*"fetchedAt"'; then
+          if [ "$(git diff -U0 -- src/data/macro-snapshot.json src/data/policy-rates.json | grep -cE '^[+-] ' )" -le 4 ] && ! git diff -U0 -- src/data/macro-snapshot.json src/data/policy-rates.json | grep -E '^[+-] ' | grep -vqE '"fetchedAt"'; then
             echo "Só mudou a data de recolha."
             exit 0
           fi
           git config user.name "fxmarketdrivers-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/macro-snapshot.json
-          git commit -m "Dados macro atualizados (OCDE, automático)"
+          git add src/data/macro-snapshot.json src/data/policy-rates.json
+          git commit -m "Dados macro atualizados (OCDE + BIS, automático)"
           git push

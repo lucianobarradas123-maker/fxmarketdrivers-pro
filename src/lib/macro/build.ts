@@ -1,6 +1,8 @@
 /** Junta as fichas dos bancos centrais (manual) com os dados da OCDE (automático). */
 import { BANKS_REVIEWED_AT, CENTRAL_BANKS } from "@/data/central-banks";
 import snapshot from "@/data/macro-snapshot.json";
+import policyRates from "@/data/policy-rates.json";
+import { applyRates, type PolicyRate } from "./rates";
 import type { BankStance, Currency } from "@/lib/data/types";
 import { computeDataScores, monthsBehind, type MacroSnapshotEntry } from "./data-score";
 import { STANCE_POINTS } from "./score";
@@ -9,6 +11,10 @@ import { riskContribution, type RiskSentiment } from "@/lib/sentiment";
 export { MACRO_META } from "./meta";
 
 const entries = snapshot.currencies as Partial<Record<Currency, MacroSnapshotEntry>>;
+
+/** Fichas dos bancos centrais com a taxa de juro do BIS, quando é mais recente do que a revisão manual (D83). */
+export const BANKS = applyRates(CENTRAL_BANKS, policyRates.rates as Partial<Record<Currency, PolicyRate>>, BANKS_REVIEWED_AT);
+export const RATES_META = { source: policyRates.source, fetchedAt: policyRates.fetchedAt as string | null };
 
 /** Mais de 4 meses de atraso face à recolha → aviso de dado desatualizado. */
 export const STALE_MONTHS = 4;
@@ -27,8 +33,8 @@ export type Readings = Partial<Record<Currency, ReadingOverride>>;
  * @param readings leituras dos bancos centrais editadas na app (as restantes vêm do ficheiro inicial).
  */
 export function getMacro(risk: RiskSentiment | null = null, readings: Readings = {}) {
-  const scores = computeDataScores(CENTRAL_BANKS, entries);
-  return CENTRAL_BANKS.map((base) => {
+  const scores = computeDataScores(BANKS, entries);
+  return BANKS.map((base) => {
     const o = readings[base.code];
     const b = o
       ? { ...base, stance: o.stance, reasoning: o.reasoning, reviewedAt: o.updatedAt.slice(0, 10), editedInApp: true }
