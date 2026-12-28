@@ -96,6 +96,7 @@ _Última atualização: 06/11/2026 · Fase atual: 5 — Desenvolvimento · Fase 
 | D81 | Revisão semanal do diário com IA: só por botão (sem automatismo), uma por semana (segunda a domingo, Lisboa), refazer substitui; não envia o saldo | Escolha do utilizador: só paga quando usa. |
 | D82 | Alertas dentro da app (sino + página /alertas + linha no painel): COT em extremo (chave = semana de início), retalho ≥ 70% (chave semanal), força macro ±1 ponto e novo par de maior divergência; calculados na hora, só os "vistos" ficam guardados | Escolha do utilizador: sem email, grátis. |
 | D83 | Taxas de juro automáticas a partir do BIS (WS_CBPOL, diária; Fed = ponto médio do intervalo; BCE = depósito), na tarefa de segunda e quinta; prevalecem sobre a ficha manual quando mais recentes; alteração detetada atualiza a "última decisão" | Pedido do utilizador; a Myfxbook bloqueia acessos automáticos e a API não tem taxas; o espelho do BIS no DBnomics está parado desde 07/2025. |
+| D84 | Taxas, decisões e próximas reuniões dos 8 bancos revistas à mão a 28/12/2026 (BIS em baixo); data dos factos separada da data das leituras | Pedido do utilizador; as leituras são dele e não foram alteradas. |
 | D8 | Diário com registo manual rápido na 1.ª versão; importação MT fica para depois | Com 1–2 operações/semana, registo manual é viável e mais rico. |
 
 ## Conceito em formação

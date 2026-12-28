@@ -1,5 +1,5 @@
 /** Junta as fichas dos bancos centrais (manual) com os dados da OCDE (automático). */
-import { BANKS_REVIEWED_AT, CENTRAL_BANKS } from "@/data/central-banks";
+import { BANKS_REVIEWED_AT, CENTRAL_BANKS, RATES_REVIEWED_AT } from "@/data/central-banks";
 import snapshot from "@/data/macro-snapshot.json";
 import policyRates from "@/data/policy-rates.json";
 import { applyRates, type PolicyRate } from "./rates";
@@ -13,7 +13,7 @@ export { MACRO_META } from "./meta";
 const entries = snapshot.currencies as Partial<Record<Currency, MacroSnapshotEntry>>;
 
 /** Fichas dos bancos centrais com a taxa de juro do BIS, quando é mais recente do que a revisão manual (D83). */
-export const BANKS = applyRates(CENTRAL_BANKS, policyRates.rates as Partial<Record<Currency, PolicyRate>>, BANKS_REVIEWED_AT);
+export const BANKS = applyRates(CENTRAL_BANKS, policyRates.rates as Partial<Record<Currency, PolicyRate>>, RATES_REVIEWED_AT);
 export const RATES_META = { source: policyRates.source, fetchedAt: policyRates.fetchedAt as string | null };
 
 /** Mais de 4 meses de atraso face à recolha → aviso de dado desatualizado. */

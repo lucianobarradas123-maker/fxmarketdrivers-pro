@@ -34,3 +34,17 @@ está a subir juros ou em pausa com viés de subida. Nenhum dos 8 está a cortar
 - RBNZ: FXStreet; Babypips (28/10/2026)
 
 Nota: informação recolhida da web; confirmar nos sites oficiais quando a app passar a mostrar estes dados.
+
+## Atualização dos factos (28/12/2026)
+Só taxas, decisões e datas. As leituras (postura) continuam as confirmadas pelo utilizador até este as rever.
+
+| Banco | Taxa | Última decisão | Próxima |
+|---|---|---|---|
+| USD | 4,00–4,25% | 2026-12-09 — Subiu 0,25 (12–0) | 2027-01-27 |
+| EUR | 2,75% (depósito) | 2026-12-17 — Subiu 0,25 | 2027-02-04 |
+| GBP | 4,00% | 2026-12-17 — Manteve (5–4; quatro votos por subir), contra o esperado | 2027-02-04 |
+| JPY | 1,50% | 2026-12-18 — Subiu 0,25 (7–2; dois votos por manter) | 2027-01-22 |
+| CHF | 0,00% | 2026-12-10 — Manteve | 2027-03-18 |
+| CAD | 2,75% | 2026-12-09 — Subiu 0,25 | 2027-01-27 |
+| AUD | 4,85% | 2026-12-08 — Manteve (unanimidade) | 2027-02-09 |
+| NZD | 3,00% | 2026-12-09 — Subiu 0,25 (consenso) | 2027-02-10 |

@@ -81,7 +81,8 @@ export function applyRates(banks: CentralBank[], rates: Partial<Record<Currency,
   return banks.map((b) => {
     const r = rates[b.code];
     if (!r || r.asOf < reviewedAt) return { ...b, rateSource: { kind: "manual", asOf: reviewedAt } };
-    const changed = r.changedOn && r.changedOn > b.lastDecision.date && r.previous !== null;
+    // Só quando a ficha ainda não conhece a taxa nova: o BIS usa a data de entrada em vigor, dias depois da decisão.
+    const changed = r.rate !== b.rate && r.changedOn && r.changedOn > b.lastDecision.date && r.previous !== null;
     return {
       ...b,
       rate: r.rate,
