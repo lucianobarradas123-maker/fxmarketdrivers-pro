@@ -17,13 +17,18 @@ function macro(infl: number, une: number, une6m: number): MacroSnapshotEntry {
 }
 
 describe("parte automática (Dados)", () => {
-  it("dá pontuação mais alta à moeda com juro, pressão inflacionista e emprego mais fortes", () => {
+  it("dá pontuação mais alta à moeda com pressão inflacionista e emprego mais fortes", () => {
     const banks = [bank("USD", 4), bank("JPY", 0.5)];
     const snap = { USD: macro(3.5, 4.0, 4.3), JPY: macro(1.0, 2.6, 2.4) };
     const [usd, jpy] = computeDataScores(banks, snap);
     expect(usd.dataScore).toBeGreaterThan(0);
     expect(jpy.dataScore).toBeLessThan(0);
     expect(usd.dataScore).toBeCloseTo(-jpy.dataScore);
+  });
+
+  it("o nível do juro não conta para a pontuação (D85)", () => {
+    const snap = { USD: macro(3, 5, 5), JPY: macro(3, 5, 5) };
+    for (const s of computeDataScores([bank("USD", 5), bank("JPY", 0)], snap)) expect(s.dataScore).toBe(0);
   });
 
   it("limita a parte automática a −2…+2", () => {

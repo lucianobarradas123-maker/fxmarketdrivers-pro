@@ -285,7 +285,7 @@ function Currencies({ initial }: { initial: Currency[] }) {
               : "O registo começa hoje, ao abrires o painel ou o ecrã Macro. O gráfico aparece a partir do segundo dia."}
           </p>
         )}
-        {macroDays > 0 && <p className="px-2 text-[11px] text-faint">{macroDays} dia(s) registados · os dias em que não abres a app ficam ligados por uma linha.</p>}
+        {macroDays > 0 && <p className="px-2 text-[11px] text-faint">{macroDays} dia(s) registados · os dias em que não abres a app ficam ligados por uma linha. A 28/12/2026 o juro saiu da pontuação: os valores anteriores não são diretamente comparáveis.</p>}
       </Card>
       {data && <p className="text-[11px] text-faint">{data.source}</p>}
       {sel.length === 1 && last && <p className="text-xs text-faint">Dica: escolhe outra moeda para comparar (por exemplo, a outra moeda do par que estás a analisar).</p>}

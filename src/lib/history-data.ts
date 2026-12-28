@@ -76,7 +76,7 @@ export interface MacroSnapshot {
 }
 
 /** Dia de hoje em Lisboa (AAAA-MM-DD). */
-function todayLisbon(): string {
+export function todayLisbon(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(new Date());
 }
 

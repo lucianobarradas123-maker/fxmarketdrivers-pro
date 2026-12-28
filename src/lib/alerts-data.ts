@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { cotAlerts, macroAlerts, retailAlerts, type Alert } from "@/lib/alerts";
+import { MODEL_SINCE } from "@/lib/macro/data-score";
 import { getCotSafe } from "@/lib/cot-data";
 import { getRetailSentimentSafe } from "@/lib/retail-data";
 import { weekStart } from "@/lib/review/week";
@@ -15,7 +16,9 @@ export interface AlertsResult {
 export async function getAlerts(): Promise<AlertsResult> {
   await connection();
   const supabase = await createClient();
-  const since = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);
+  const recent = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);
+  // Não compara com dias calculados pelo modelo anterior (seria um falso "a força mudou").
+  const since = recent > MODEL_SINCE ? recent : MODEL_SINCE;
   const [cot, retail, strength, seen] = await Promise.all([
     getCotSafe(),
     getRetailSentimentSafe(),

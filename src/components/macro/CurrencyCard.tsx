@@ -2,6 +2,7 @@ import { Tag } from "@/components/ui/Card";
 import { STANCE_STYLE } from "@/components/dashboard/CurrencyStrength";
 import { decimal, signed } from "@/lib/format";
 import type { getMacro } from "@/lib/macro/build";
+import type { PendingReview } from "@/lib/macro/review";
 import { STANCE_LABEL, STANCE_POINTS } from "@/lib/macro/score";
 import { RISK_BETA } from "@/lib/sentiment";
 import { ReadingEditor } from "./ReadingEditor";
@@ -66,7 +67,7 @@ function riskRole(beta: number) {
   return "moeda-refúgio";
 }
 
-export function CurrencyCard({ c, rank, riskLabel, cot }: { c: C; rank: number; riskLabel: string | null; cot: CotSummary | null }) {
+export function CurrencyCard({ c, rank, riskLabel, cot, pending }: { c: C; rank: number; riskLabel: string | null; cot: CotSummary | null; pending: PendingReview | null }) {
   const unDelta = Math.round((c.macro.unemployment.value - c.macro.unemployment.sixMonthsAgo) * 10) / 10;
   return (
     <article aria-labelledby={`cur-${c.code}`} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
@@ -156,7 +157,15 @@ export function CurrencyCard({ c, rank, riskLabel, cot }: { c: C; rank: number; 
           <p className="text-[11px] text-faint">
             Revista a {date(c.reviewedAt)} · {c.editedInApp ? "editada por ti na app" : "leitura inicial"}
           </p>
-          <ReadingEditor code={c.code} bank={c.bank} stance={c.stance} reasoning={c.reasoning} />
+          {pending && (
+            <p className="rounded-md border border-down-line bg-down/10 px-2.5 py-1.5 text-xs text-down-soft">
+              <span className="font-semibold">Por rever: </span>
+              {pending.resultKnown
+                ? `o ${c.bank} reuniu a ${date(pending.meeting)} (${c.lastDecision.text}).`
+                : `reunião do ${c.bank} a ${date(pending.meeting)}. Confirma o resultado; a taxa acima pode estar desatualizada.`}
+            </p>
+          )}
+          <ReadingEditor code={c.code} bank={c.bank} stance={c.stance} reasoning={c.reasoning} pending={pending !== null} />
         </div>
         <div className="flex flex-col gap-1 rounded-lg bg-inset p-3">
           <div className="flex items-center justify-between gap-2">

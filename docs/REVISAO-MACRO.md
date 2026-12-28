@@ -23,5 +23,15 @@ no fim do mês e o retorno relativo das moedas a seguir. 0 = sem relação.
 - Pares, 3 meses: 49,2% / 53,3% / 55,6%.
 - Juro alto rende em swap: +0,22%/mês com juros incluídos, contra −0,07% só em preço.
 
-Limites: não testa a leitura dos bancos centrais nem o sentimento de risco (sem histórico), nem prazos de dias;
+## Alterações aplicadas (28/12/2026)
+O juro saiu da pontuação. Escala 1,5 → 1,3 para manter a amplitude (desvio 0,90 → 0,89). Acerto no sentido do viés, por divergência:
+
+| Modelo | Prazo | < 1 | 1–2 | ≥ 2 |
+|---|---|---|---|---|
+| Anterior (com juro, 1,5) | 1 mês | 49,0% | 51,8% | 52,8% |
+| Novo (sem juro, 1,3) | 1 mês | 50,9% | 51,8% | 55,0% |
+| Anterior | 3 meses | 49,4% | 52,1% | 55,9% |
+| Novo | 3 meses | 49,9% | 53,8% | 58,2% |
+
+Limites: a escolha foi feita com os mesmos dados do teste, por isso a melhoria real pode ser menor; não testa a leitura dos bancos centrais nem o sentimento de risco (sem histórico), nem prazos de dias;
 usa dados revistos; desemprego só cobre 194 dos 262 meses.

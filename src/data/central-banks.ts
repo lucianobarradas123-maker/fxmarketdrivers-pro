@@ -17,6 +17,8 @@ export interface CentralBank {
   targetLabel: string;
   lastDecision: { date: string; text: string };
   nextMeeting: string;
+  /** Revisão desta leitura, se posterior a BANKS_REVIEWED_AT. */
+  reviewedAt?: string;
   stance: BankStance;
   reasoning: string;
   sources: { label: string; url: string }[];
@@ -66,8 +68,9 @@ export const CENTRAL_BANKS: CentralBank[] = [
     targetLabel: "2%",
     lastDecision: { date: "2026-12-17", text: "Manteve (5–4; quatro votos por subir), contra o esperado" },
     nextMeeting: "2027-02-04",
-    stance: "Restritivo",
-    reasoning: "Acabou de subir e prevê inflação perto de 5% em meados de 2027.",
+    reviewedAt: "2026-12-28",
+    stance: "Lig. restritivo",
+    reasoning: "Manteve por 5–4 quando se esperava uma subida; quatro membros queriam subir e fevereiro continua em aberto.",
     sources: [{ label: "Bank of England, dez. 2026", url: "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026" }],
   },
   {
@@ -122,8 +125,9 @@ export const CENTRAL_BANKS: CentralBank[] = [
     targetLabel: "2–3%",
     lastDecision: { date: "2026-12-08", text: "Manteve (unanimidade)" },
     nextMeeting: "2027-02-09",
-    stance: "Lig. restritivo",
-    reasoning: "Quinta subida do ano, mas votação dividida e retirou a indicação de novas subidas.",
+    reviewedAt: "2026-12-28",
+    stance: "Neutro",
+    reasoning: "Manteve por unanimidade: a política já é restritiva e o desemprego subiu mais do que o esperado.",
     sources: [{ label: "RBA, 08/12/2026", url: "https://www.rba.gov.au/media-releases/2026/mr-26-33.html" }],
   },
   {
@@ -136,8 +140,9 @@ export const CENTRAL_BANKS: CentralBank[] = [
     targetLabel: "2% (1–3%)",
     lastDecision: { date: "2026-12-09", text: "Subiu 0,25 (consenso)" },
     nextMeeting: "2027-02-10",
-    stance: "Neutro",
-    reasoning: "O mercado esperava subida; a inflação está a abrandar.",
+    reviewedAt: "2026-12-28",
+    stance: "Lig. restritivo",
+    reasoning: "Subiu para 3% e diz que serão provavelmente precisas mais subidas, embora não em todas as reuniões.",
     sources: [{ label: "RBNZ, 09/12/2026", url: "https://www.rbnz.govt.nz/news-and-events/news/2026/12/ocr-increased-by-25-basis-points-to-3-percent" }],
   },
 ];

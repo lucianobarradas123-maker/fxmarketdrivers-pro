@@ -38,7 +38,7 @@ export function getMacro(risk: RiskSentiment | null = null, readings: Readings =
     const o = readings[base.code];
     const b = o
       ? { ...base, stance: o.stance, reasoning: o.reasoning, reviewedAt: o.updatedAt.slice(0, 10), editedInApp: true }
-      : { ...base, reviewedAt: BANKS_REVIEWED_AT, editedInApp: false };
+      : { ...base, reviewedAt: base.reviewedAt ?? BANKS_REVIEWED_AT, editedInApp: false };
     const s = scores.find((x) => x.code === b.code)!;
     const m = entries[b.code]!;
     const riskScore = riskContribution(b.code, risk?.index ?? null);

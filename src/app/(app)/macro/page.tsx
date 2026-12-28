@@ -9,7 +9,8 @@ import { getReadings } from "@/lib/macro/readings";
 import { getRiskSentimentSafe } from "@/lib/sentiment-data";
 import { getCotSafe } from "@/lib/cot-data";
 import { after } from "next/server";
-import { recordStrength } from "@/lib/history-data";
+import { recordStrength, todayLisbon } from "@/lib/history-data";
+import { pendingReview } from "@/lib/macro/review";
 import { STANCE_POINTS } from "@/lib/macro/score";
 import { createClient } from "@/lib/supabase/server";
 
@@ -30,12 +31,20 @@ async function Currencies() {
       currencies.map((c) => ({ code: c.code, total: c.total, dataScore: c.dataScore, stancePoints: STANCE_POINTS[c.stance], riskScore: c.riskScore })),
     ),
   );
+  const today = todayLisbon();
+  const pending = currencies.filter((c) => pendingReview(c, today)).map((c) => c.code);
   return (
     <>
+      {pending.length > 0 && (
+        <p role="status" className="rounded-lg border border-dashed border-down-line px-4 py-2.5 text-[13px] text-down-soft">
+          <span className="font-semibold">Leituras por rever: {pending.join(", ")}.</span> Houve reunião destes bancos centrais depois da tua última revisão.
+          Confirma ou edita a leitura no cartão de cada moeda.
+        </p>
+      )}
       <RiskPanel risk={risk} />
       <section aria-label="Moedas" className="fade-in grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4">
         {currencies.map((c, i) => (
-          <CurrencyCard key={c.code} c={c} rank={i + 1} riskLabel={risk?.label ?? null} cot={cot?.summaries[c.code] ?? null} />
+          <CurrencyCard key={c.code} c={c} rank={i + 1} riskLabel={risk?.label ?? null} cot={cot?.summaries[c.code] ?? null} pending={pendingReview(c, today)} />
         ))}
       </section>
     </>
@@ -53,9 +62,8 @@ export default function Page() {
         <CardHeader id="como" title="Como funciona a pontuação" tag="analise" />
         <p className="text-[13px] text-ink-2">
           <span className="num text-ink">Total = Dados (−2 a +2) + Banco central (−1 a +1) + Sentimento de risco (−0,5 a +0,5)</span>. Os{" "}
-          <strong className="text-ink">Dados</strong> comparam cada moeda com as outras sete em três pontos: <strong className="text-ink">juro</strong>{" "}
-          (juros mais altos atraem capital), <strong className="text-ink">inflação face à meta</strong> (acima da meta pressiona o banco central a subir
-          juros) e <strong className="text-ink">emprego</strong> (desemprego a descer em 6 meses = economia mais forte). O{" "}
+          <strong className="text-ink">Dados</strong> comparam cada moeda com as outras sete em dois pontos: <strong className="text-ink">inflação face à meta</strong> (acima da meta pressiona o banco central a subir
+          juros) e <strong className="text-ink">emprego</strong> (desemprego a descer em 6 meses = economia mais forte). O nível do juro não conta para a direção: aparece como swap na pré-operação. O{" "}
           <strong className="text-ink">Banco central</strong> é a tua leitura da direção provável da próxima decisão — podes editá-la em cada moeda. O{" "}
           <strong className="text-ink">Sentimento de risco</strong> dá pontos às moedas-refúgio (JPY, CHF, USD) quando há medo, e às moedas de risco (AUD,
           NZD, CAD) quando há ganância.

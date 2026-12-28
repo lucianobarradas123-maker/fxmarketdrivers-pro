@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardHeader, Label } from "@/components/ui/Card";
 import { decimal, euros, signed } from "@/lib/format";
 import { PAIRS } from "@/lib/pairs";
 import { positionSize, type PositionResult } from "@/lib/risk";
 import { RegisterTrade } from "./RegisterTrade";
+import { carryOf } from "@/lib/carry";
 import { cotTradeRead, type CotZone } from "@/lib/cot";
 import { MONTHS_PT, seasonalTradeRead, type MonthStat } from "@/lib/seasonality";
 
@@ -24,6 +26,8 @@ interface Market {
   vol: "baixa" | "normal" | "elevada";
   trend: "ascendente" | "descendente" | "lateral";
   macro: { base: number; quote: number; divergence: number; bias: "altista" | "baixista" | "neutro"; alignment: string };
+  rates: { base: number; quote: number };
+  pendingReadings: { currency: string; bank: string; meeting: string; resultKnown: boolean }[];
   risk: { index: number; label: string; pairBeta: number } | null;
   cot: { date: string; base: { index: number | null; zone: CotZone }; quote: { index: number | null; zone: CotZone } } | null;
   seasonal: { current: SeasonStat; next: SeasonStat } | null;
@@ -201,6 +205,10 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
   const cotRead = market?.cot ? cotTradeRead(side, market.cot.base.zone, market.cot.quote.zone) : null;
   const [baseCur, quoteCur] = pair.split("/");
 
+  // Swap estimado (D86): o juro não entra na direção, mas conta no custo de manter a operação.
+  const carry = market ? carryOf({ pair: market.pair, side, price: market.price, baseRate: market.rates.base, quoteRate: market.rates.quote }) : null;
+  const carryEur = carry && market && result && !result.tooSmall ? carry.pipsNight * market.pipValue * result.lots : null;
+
   // Sazonalidade (D80): a operação vai a favor ou contra o padrão consistente deste mês?
   const season = market?.seasonal ?? null;
   const seasonRead = season ? seasonalTradeRead(side, season.current) : null;
@@ -347,6 +355,16 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
           ) : (
             <p className="text-muted">{loading ? "A avaliar…" : "—"}</p>
           )}
+          {market && market.pendingReadings.length > 0 && (
+            <p className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">
+              <span className="font-semibold">Leitura por rever: </span>
+              {market.pendingReadings.map((p) => `${p.currency} (${p.bank} reuniu a ${p.meeting.slice(8, 10)}/${p.meeting.slice(5, 7)})`).join(" · ")}. O viés macro
+              pode estar desatualizado.{" "}
+              <Link href="/macro" className="font-semibold underline-offset-2 hover:underline">
+                Rever no Macro →
+              </Link>
+            </p>
+          )}
           {cotRead === "a favor de um extremo" && (
             <p className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">
               <span className="font-semibold">COT: </span>
@@ -413,6 +431,20 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
               <div className="flex flex-col">
                 <dt className="text-xs text-muted">Sentimento de risco</dt>
                 <dd>{market.risk ? `${market.risk.label} (${market.risk.index}/100)` : "indisponível"}</dd>
+              </div>
+              <div className="flex flex-col">
+                <dt className="text-xs text-muted">Swap estimado ({side})</dt>
+                <dd className="num">
+                  {carry && (
+                    <>
+                      {signed(carry.pctYear, 2)}%/ano{" "}
+                      <span className={carry.read === "contra" ? "text-down-soft" : carry.read === "a favor" ? "text-up-soft" : "text-muted"}>· {carry.read}</span>
+                      <span className="block text-xs text-muted">
+                        ≈ {signed(carry.pipsNight, 2)} pips/noite{carryEur !== null ? ` (${signed(carryEur, 2)} €)` : ""}, sem a margem da corretora
+                      </span>
+                    </>
+                  )}
+                </dd>
               </div>
               <div className="flex flex-col">
                 <dt className="text-xs text-muted">Sazonalidade (15 anos)</dt>

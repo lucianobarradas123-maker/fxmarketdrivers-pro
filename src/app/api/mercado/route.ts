@@ -13,7 +13,8 @@ import { getRiskSentimentSafe } from "@/lib/sentiment-data";
 import { getRetailSentimentSafe } from "@/lib/retail-data";
 import { getCotSafe } from "@/lib/cot-data";
 import { readRetail } from "@/lib/retail";
-import { getMonthlyLegs } from "@/lib/history-data";
+import { pendingReview } from "@/lib/macro/review";
+import { getMonthlyLegs, todayLisbon } from "@/lib/history-data";
 import { currencyMonthlyReturns, isConsistent, lastFullYears, pairSeasonality } from "@/lib/seasonality";
 
 const SEASONAL_YEARS = 15;
@@ -84,6 +85,11 @@ export async function GET(request: NextRequest) {
       vol: volLevel(atr, atrAvg),
       trend,
       macro: { base: b.total, quote: q.total, divergence, bias, alignment: alignment(bias, trend) },
+      rates: { base: b.rate, quote: q.rate },
+      pendingReadings: [b, q].flatMap((c) => {
+        const p = pendingReview(c, todayLisbon());
+        return p ? [{ currency: c.code, bank: c.bank, ...p }] : [];
+      }),
       cot: cot
         ? {
             date: cot.lastDate,

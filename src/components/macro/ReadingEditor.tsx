@@ -8,7 +8,7 @@ import { STANCES } from "@/lib/speech/schema";
 
 const input = "w-full rounded-lg border border-line-strong bg-bg px-3 text-[14px] text-ink outline-none focus:border-up";
 
-export function ReadingEditor({ code, bank, stance, reasoning }: { code: Currency; bank: string; stance: BankStance; reasoning: string }) {
+export function ReadingEditor({ code, bank, stance, reasoning, pending: toReview }: { code: Currency; bank: string; stance: BankStance; reasoning: string; pending: boolean }) {
   const [state, action, pending] = useActionState(saveReading, undefined);
   // O formulário fecha-se sozinho quando a gravação mais recente é posterior à abertura.
   const [openedAt, setOpenedAt] = useState(0);
@@ -16,11 +16,22 @@ export function ReadingEditor({ code, bank, stance, reasoning }: { code: Currenc
 
   if (!open) {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        {toReview && (
+          <form action={action}>
+            <input type="hidden" name="moeda" value={code} />
+            <input type="hidden" name="postura" value={stance} />
+            <input type="hidden" name="justificacao" value={reasoning} />
+            <button type="submit" disabled={pending} className="min-h-9 cursor-pointer rounded-md bg-up px-3 text-xs font-semibold text-bg disabled:opacity-60">
+              {pending ? "A guardar…" : "Mantém-se"}
+            </button>
+          </form>
+        )}
         <button type="button" onClick={() => setOpenedAt(Date.now())} className="min-h-9 cursor-pointer self-start rounded-md border border-line-strong px-3 text-xs font-semibold text-ink-2 hover:text-ink">
           Editar leitura
         </button>
         {state?.ok && <span className="text-xs text-up-soft">Leitura guardada.</span>}
+        {state?.error && <p role="alert" className="text-xs text-down-soft">{state.error}</p>}
       </div>
     );
   }
