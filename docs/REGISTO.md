@@ -101,6 +101,7 @@ _Última atualização: 06/11/2026 · Fase atual: 5 — Desenvolvimento · Fase 
 | D86 | Swap estimado na pré-operação: diferença das taxas dos bancos centrais, em %/ano, pips/noite e €; sem a margem da corretora | O juro é custo ou ganho de manter a posição, não direção. |
 | D87 | Aviso "por rever" quando há reunião do banco central depois da última revisão da leitura (Macro e pré-operação), com botão "Mantém-se" | Uma leitura velha pesa até ±1 na pontuação. |
 | D88 | Leituras revistas a 28/12: GBP → Lig. restritivo, NZD → Lig. restritivo, AUD → Neutro | Aprovado pelo utilizador; as outras cinco ficam "por rever" até as confirmar. |
+| D89 | Surpresas: real − previsão de cada dado, com leitura a favor/contra e tamanho (ligeira/clara/forte, por comparação com surpresas típicas aproximadas em src/lib/surprise.ts); no Calendário e no Macro (45 dias); fora da pontuação | Pedido do utilizador. Sem histórico suficiente para testar: rever quando houver ~100 dados. |
 | D8 | Diário com registo manual rápido na 1.ª versão; importação MT fica para depois | Com 1–2 operações/semana, registo manual é viável e mais rico. |
 
 ## Conceito em formação
@@ -151,7 +152,8 @@ e mede com dados reais o que funciona (ou não) para o utilizador.
 - [x] Fase 7: exportação dos dados (JSON completo e CSV para Excel) + lembrete mensal no painel; tarefa automática para o Supabase não pausar; manual de utilização com custos e limites (página /ajuda)
 - [ ] SMTP próprio (opcional, utilizador)
 - [x] Revisão do modelo macro: leituras, swap estimado e aviso "por rever" — testado pelo utilizador (139 testes)
-- [ ] Registo de surpresas (valor esperado vs. real) no calendário — proposto
+- [x] Registo de surpresas (valor esperado vs. real) no Calendário e no Macro
+- [ ] Testar se as surpresas antecipam o preço (quando houver ~100 dados)
 - [x] Taxas de juro automáticas (BIS) construídas; 130 testes — por testar com dados reais (API do BIS em baixo a 26/12)
 - [x] Sazonalidade na pré-operação + revisão semanal com IA + alertas (construídos); 125 testes; migração 0007 aplicada; 21 verificações de segurança OK
 - [x] Sazonalidade (pedido do utilizador): separador no Histórico com mapa de calor 8 moedas × 12 meses, cartões "Este mês"/"Próximo mês", vista por par (28 pares) com barras e % de anos em alta; 112 testes — testado pelo utilizador

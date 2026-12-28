@@ -121,6 +121,7 @@ export default function AjudaPage() {
             ["Força macro (−3 a +3)", "Dados oficiais (inflação vs. meta, emprego) + a tua leitura do banco central + sentimento de risco.", "Conta a diferença entre as duas moedas do par: quanto maior, mais forte o viés."],
             ["Swap estimado", "Diferença entre as taxas dos dois bancos centrais, a favor ou contra a tua operação.", "Conta sobretudo em operações de vários dias. Não inclui a margem da corretora: confirma o valor real no MT5."],
             ["Leitura por rever", "Houve reunião do banco central depois da tua última revisão da leitura.", "No Macro, carrega em “Mantém-se” ou edita a leitura. Até lá, não te fies no viés dessa moeda."],
+            ["Surpresa", "Valor real menos a previsão, e se isso costuma favorecer a moeda. Aparece no Calendário e no Macro (últimos 45 dias).", "É a novidade que costuma mover o preço no curto prazo. Ainda não entra na pontuação: primeiro juntamos dados para testar se ajuda."],
             ["Viés do par", "Altista / baixista / neutro, a partir da diferença de força (≥ 1 ponto).", "Contexto de fundo, não um sinal de entrada."],
             ["Alinhamento", "Viés macro vs. tendência técnica.", "“Alinhado” = macro e técnica no mesmo sentido; “Conflito” = cuidado."],
             ["Tendência (EMA 8/21)", "Preço > EMA 8 > EMA 21 = ascendente (e o inverso).", "H4 para a direção, H1 para a entrada."],

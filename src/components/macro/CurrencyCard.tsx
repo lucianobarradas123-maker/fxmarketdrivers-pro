@@ -7,6 +7,8 @@ import { STANCE_LABEL, STANCE_POINTS } from "@/lib/macro/score";
 import { RISK_BETA } from "@/lib/sentiment";
 import { ReadingEditor } from "./ReadingEditor";
 import { CotBlock } from "./CotBlock";
+import { SurpriseBlock } from "./SurpriseBlock";
+import type { SurpriseSummary } from "@/lib/surprise";
 import type { CotSummary } from "@/lib/cot";
 import Link from "next/link";
 
@@ -67,7 +69,7 @@ function riskRole(beta: number) {
   return "moeda-refúgio";
 }
 
-export function CurrencyCard({ c, rank, riskLabel, cot, pending }: { c: C; rank: number; riskLabel: string | null; cot: CotSummary | null; pending: PendingReview | null }) {
+export function CurrencyCard({ c, rank, riskLabel, cot, pending, surprises }: { c: C; rank: number; riskLabel: string | null; cot: CotSummary | null; pending: PendingReview | null; surprises: SurpriseSummary | null }) {
   const unDelta = Math.round((c.macro.unemployment.value - c.macro.unemployment.sixMonthsAgo) * 10) / 10;
   return (
     <article aria-labelledby={`cur-${c.code}`} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
@@ -178,6 +180,8 @@ export function CurrencyCard({ c, rank, riskLabel, cot, pending }: { c: C; rank:
           </p>
         </div>
       </section>
+
+      <SurpriseBlock s={surprises} />
 
       <CotBlock s={cot} />
 

@@ -74,7 +74,7 @@ export function AddEventForm() {
         </select>
       </label>
       <label className="flex flex-col gap-1.5 text-xs text-muted">
-        Previsão (opcional)
+        Previsão (para medir a surpresa)
         <input name="previsao" maxLength={30} placeholder="ex.: 150K" className={`${input} num`} />
       </label>
       <label className="flex flex-col gap-1.5 text-xs text-muted">

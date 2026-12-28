@@ -5,6 +5,8 @@ import { RiskPanel } from "@/components/macro/RiskPanel";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Disclaimer, PageHeader } from "@/components/ui/PageHeader";
 import { getMacro, MACRO_META } from "@/lib/macro/build";
+import { getEvents } from "@/lib/events";
+import { summarizeSurprises, SURPRISE_DAYS } from "@/lib/surprise";
 import { getReadings } from "@/lib/macro/readings";
 import { getRiskSentimentSafe } from "@/lib/sentiment-data";
 import { getCotSafe } from "@/lib/cot-data";
@@ -22,7 +24,13 @@ function fmt(iso: string) {
 
 /** Parte que depende do utilizador (as suas leituras dos bancos centrais) — carrega dentro de Suspense. */
 async function Currencies() {
-  const [risk, readings, cot] = await Promise.all([getRiskSentimentSafe(), getReadings(), getCotSafe()]);
+  const [risk, readings, cot, recent] = await Promise.all([
+    getRiskSentimentSafe(),
+    getReadings(),
+    getCotSafe(),
+    getEvents(SURPRISE_DAYS, 0).catch(() => null), // sem calendário, o resto do ecrã continua a funcionar
+  ]);
+  const surprises = summarizeSurprises(recent?.events ?? []);
   const currencies = getMacro(risk, readings);
   const supabase = await createClient();
   after(() =>
@@ -44,7 +52,7 @@ async function Currencies() {
       <RiskPanel risk={risk} />
       <section aria-label="Moedas" className="fade-in grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4">
         {currencies.map((c, i) => (
-          <CurrencyCard key={c.code} c={c} rank={i + 1} riskLabel={risk?.label ?? null} cot={cot?.summaries[c.code] ?? null} pending={pendingReview(c, today)} />
+          <CurrencyCard key={c.code} c={c} rank={i + 1} riskLabel={risk?.label ?? null} cot={cot?.summaries[c.code] ?? null} pending={pendingReview(c, today)} surprises={surprises[c.code] ?? null} />
         ))}
       </section>
     </>

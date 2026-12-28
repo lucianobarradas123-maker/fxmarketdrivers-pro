@@ -25,6 +25,7 @@ const eventSchema = z.object({
 
 function refresh() {
   revalidatePath("/calendario");
+  revalidatePath("/macro");
   revalidatePath("/");
 }
 
@@ -48,12 +49,14 @@ export async function addEvent(_: ActionState, form: FormData): Promise<ActionSt
   return { ok: Date.now() };
 }
 
-export async function setActual(_: ActionState, form: FormData): Promise<ActionState> {
+/** Guarda a previsão e o valor real de um evento (a diferença é a surpresa). */
+export async function setValues(_: ActionState, form: FormData): Promise<ActionState> {
   const id = z.uuid().safeParse(form.get("id"));
   const atual = optionalText(30).safeParse(form.get("atual") ?? "");
-  if (!id.success || !atual.success) return { error: "Valor inválido." };
+  const previsao = optionalText(30).safeParse(form.get("previsao") ?? "");
+  if (!id.success || !atual.success || !previsao.success) return { error: "Valor inválido." };
   const supabase = await createClient();
-  const { error } = await supabase.from("eventos").update({ atual: atual.data }).eq("id", id.data);
+  const { error } = await supabase.from("eventos").update({ previsao: previsao.data, atual: atual.data }).eq("id", id.data);
   if (error) return { error: "Não foi possível guardar." };
   refresh();
   return { ok: Date.now() };
