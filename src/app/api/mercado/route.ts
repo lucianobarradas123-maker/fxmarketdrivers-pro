@@ -13,6 +13,7 @@ import { getRiskSentimentSafe } from "@/lib/sentiment-data";
 import { getRetailSentimentSafe } from "@/lib/retail-data";
 import { getCotSafe } from "@/lib/cot-data";
 import { readRetail } from "@/lib/retail";
+import { stretchOf } from "@/lib/stretch";
 import { pendingReview } from "@/lib/macro/review";
 import { getMonthlyLegs, todayLisbon } from "@/lib/history-data";
 import { currencyMonthlyReturns, isConsistent, lastFullYears, pairSeasonality } from "@/lib/seasonality";
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
     }
     const { bars, fetchedAt } = series as Exclude<typeof series, { error: string }>;
     const { rate: eurRate, source: eurSource } = eur as Exclude<typeof eur, { error: string }>;
-    const macro = getMacro(risk, readings);
+    const macro = getMacro(readings);
     const b = macro.find((c) => c.code === base)!;
     const q = macro.find((c) => c.code === quote)!;
     const divergence = Math.round((b.total - q.total) * 10) / 10;
@@ -85,6 +86,7 @@ export async function GET(request: NextRequest) {
       vol: volLevel(atr, atrAvg),
       trend,
       macro: { base: b.total, quote: q.total, divergence, bias, alignment: alignment(bias, trend) },
+      stretch: stretchOf(bars, cot?.summaries[base].indexChange4w ?? null, cot?.summaries[quote].indexChange4w ?? null),
       rates: { base: b.rate, quote: q.rate },
       pendingReadings: [b, q].flatMap((c) => {
         const p = pendingReview(c, todayLisbon());
@@ -104,7 +106,7 @@ export async function GET(request: NextRequest) {
         .filter((e) => e.moeda === base || e.moeda === quote)
         .map((e) => ({ time: e.data_hora, currency: e.moeda, name: e.nome })),
       now: upcoming.now,
-      source: { prices: "Twelve Data (barras diárias, atrasadas)", fetchedAt, macro: "OCDE + as tuas leituras dos bancos centrais + sentimento de risco" },
+      source: { prices: "Twelve Data (barras diárias, atrasadas)", fetchedAt, macro: "OCDE + as tuas leituras dos bancos centrais" },
     });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Erro ao obter dados de mercado." }, { status: 502 });

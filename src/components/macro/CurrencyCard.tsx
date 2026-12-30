@@ -172,8 +172,8 @@ export function CurrencyCard({ c, rank, riskLabel, cot, pending, surprises, toda
         </div>
         <div className="flex flex-col gap-1 rounded-lg bg-inset p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-ink-2">Sentimento de risco (automático)</span>
-            <span className={`num font-semibold ${c.riskScore > 0 ? "text-up" : c.riskScore < 0 ? "text-down" : "text-ink-2"}`}>{signed(c.riskScore)}</span>
+            <span className="text-xs font-semibold text-ink-2">Sentimento de risco</span>
+            <span className="text-[11px] text-faint">contexto, não conta</span>
           </div>
           <p className="text-xs text-muted">
             {riskLabel ? `${riskLabel} no mercado · ` : "Indisponível · "}

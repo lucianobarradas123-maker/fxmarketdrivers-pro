@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeRisk, riskContribution, riskLabel, vsSma } from "./sentiment";
+import { computeRisk, riskLabel, vsSma } from "./sentiment";
 
 const flat = (v: number, n = 60) => Array(n).fill(v);
 const rising = (end: number, n = 60) => Array.from({ length: n }, (_, k) => 100 + ((end - 100) * k) / (n - 1));
@@ -34,21 +34,5 @@ describe("sentimento de risco", () => {
     expect(riskLabel(55)).toBe("Neutro");
     expect(riskLabel(70)).toBe("Ganância");
     expect(riskLabel(90)).toBe("Ganância extrema");
-  });
-});
-
-describe("efeito por moeda", () => {
-  it("em medo extremo: refúgios ganham, moedas de risco perdem", () => {
-    expect(riskContribution("JPY", 0)).toBe(0.5);
-    expect(riskContribution("CHF", 0)).toBe(0.5);
-    expect(riskContribution("AUD", 0)).toBe(-0.5);
-    expect(riskContribution("EUR", 0)).toBe(0);
-  });
-  it("em ganância extrema: o inverso", () => {
-    expect(riskContribution("AUD", 100)).toBe(0.5);
-    expect(riskContribution("JPY", 100)).toBe(-0.5);
-  });
-  it("sem dados de sentimento → sem efeito", () => {
-    expect(riskContribution("AUD", null)).toBe(0);
   });
 });

@@ -33,8 +33,9 @@ interface SeriesResponse {
   values: { datetime: string; open: string; high: string; low: string; close: string }[];
 }
 
-/** Últimas N barras diárias completas de dias úteis, da mais antiga para a mais recente (pares, ouro ou ETF). */
-export async function dailyBars(pair: string, count = 100): Promise<{ bars: Bar[]; fetchedAt: string } | { error: string }> {
+/** 450 por defeito (1 pedido, tal como 100): o movimento de 4 semanas compara-se com um ano (D93).
+ * Últimas N barras diárias completas de dias úteis, da mais antiga para a mais recente (pares, ouro ou ETF). */
+export async function dailyBars(pair: string, count = 450): Promise<{ bars: Bar[]; fetchedAt: string } | { error: string }> {
   "use cache";
   cacheTag(`precos-${pair}`);
   try {

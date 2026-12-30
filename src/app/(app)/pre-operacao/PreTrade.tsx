@@ -8,6 +8,7 @@ import { PAIRS } from "@/lib/pairs";
 import { positionSize, type PositionResult } from "@/lib/risk";
 import { RegisterTrade } from "./RegisterTrade";
 import { carryOf } from "@/lib/carry";
+import { stretchTradeRead, type Stretch } from "@/lib/stretch";
 import { cotTradeRead, type CotZone } from "@/lib/cot";
 import { MONTHS_PT, seasonalTradeRead, type MonthStat } from "@/lib/seasonality";
 
@@ -26,6 +27,7 @@ interface Market {
   vol: "baixa" | "normal" | "elevada";
   trend: "ascendente" | "descendente" | "lateral";
   macro: { base: number; quote: number; divergence: number; bias: "altista" | "baixista" | "neutro"; alignment: string };
+  stretch: Stretch | null;
   rates: { base: number; quote: number };
   pendingReadings: { currency: string; bank: string; meeting: string; resultKnown: boolean }[];
   risk: { index: number; label: string; pairBeta: number } | null;
@@ -205,6 +207,10 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
   const cotRead = market?.cot ? cotTradeRead(side, market.cot.base.zone, market.cot.quote.zone) : null;
   const [baseCur, quoteCur] = pair.split("/");
 
+  // Movimento esticado (D93): estás a entrar tarde num movimento que já andou muito?
+  const stretch = market?.stretch ?? null;
+  const stretchRead = stretch ? stretchTradeRead(side, stretch) : null;
+
   // Swap estimado (D86): o juro não entra na direção, mas conta no custo de manter a operação.
   const carry = market ? carryOf({ pair: market.pair, side, price: market.price, baseRate: market.rates.base, quoteRate: market.rates.quote }) : null;
   const carryEur = carry && market && result && !result.tooSmall ? carry.pipsNight * market.pipValue * result.lots : null;
@@ -365,16 +371,24 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
               </Link>
             </p>
           )}
+          {stretch && stretchRead === "a seguir" && (
+            <p className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">
+              <span className="font-semibold">Movimento esticado{stretch.level === "forte" ? " (forte)" : ""}: </span>o {pair} já fez uma {stretch.direction} de{" "}
+              {decimal(Math.abs(stretch.pct), 1)}% em 4 semanas, {decimal(Math.abs(stretch.size), 1)}× o habitual
+              {stretch.level === "forte" ? ", e os especuladores entraram depressa do mesmo lado" : ""}. No passado, seguir movimentos assim falhou mais do que acertou
+              nas 2 semanas seguintes. Estás a entrar por plano ou por medo de ficar de fora?
+            </p>
+          )}
           {cotRead === "a favor de um extremo" && (
             <p className="rounded-md border border-down-line bg-down/10 px-3 py-2 text-[13px] text-down-soft">
               <span className="font-semibold">COT: </span>
-              estás do mesmo lado de um posicionamento extremo dos especuladores — o lado já está cheio e costuma anteceder viragens.
+              estás do mesmo lado de um posicionamento extremo dos especuladores: o lado já está cheio e há menos quem possa entrar.
             </p>
           )}
           {cotRead === "contra um extremo" && (
-            <p className="rounded-md border border-up-line bg-up/10 px-3 py-2 text-[13px] text-up-soft">
+            <p className="rounded-md border border-line-strong px-3 py-2 text-[13px] text-ink-2">
               <span className="font-semibold">COT: </span>
-              vais contra um posicionamento extremo dos especuladores (zona onde costumam acontecer viragens). Confirma com a técnica.
+              vais contra um posicionamento extremo dos especuladores. Sozinho, isto raramente antecipou uma viragem: confirma com a técnica.
             </p>
           )}
           {season && seasonRead === "contra" && (
@@ -431,6 +445,19 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
               <div className="flex flex-col">
                 <dt className="text-xs text-muted">Sentimento de risco</dt>
                 <dd>{market.risk ? `${market.risk.label} (${market.risk.index}/100)` : "indisponível"}</dd>
+              </div>
+              <div className="flex flex-col">
+                <dt className="text-xs text-muted">Movimento de 4 semanas</dt>
+                <dd className="num">
+                  {stretch ? (
+                    <>
+                      {signed(stretch.pct)}% · {decimal(Math.abs(stretch.size), 1)}× o habitual
+                      <span className={`block text-xs ${stretch.level ? "text-down-soft" : "text-muted"}`}>{stretch.level ? `esticado (${stretch.level})` : "não está esticado"}</span>
+                    </>
+                  ) : (
+                    "indisponível"
+                  )}
+                </dd>
               </div>
               <div className="flex flex-col">
                 <dt className="text-xs text-muted">Swap estimado ({side})</dt>
@@ -499,6 +526,7 @@ export function PreTrade({ settings }: { settings: { saldo: number; risco_pct: n
               eventsSoon: soonEvents.length,
               cot: market.cot ? { base: market.cot.base.index, quote: market.cot.quote.index, read: cotTradeRead(side, market.cot.base.zone, market.cot.quote.zone) } : null,
               price: market.price,
+              stretch: stretch && stretchRead ? { size: stretch.size, level: stretch.level, read: stretchRead } : null,
               seasonal: season ? { avg: season.current.avg, positivePct: season.current.positivePct, years: season.current.years, read: seasonalTradeRead(side, season.current) } : null,
             }}
             checklist={checks.map((c) => ({ label: c.label, status: c.status }))}

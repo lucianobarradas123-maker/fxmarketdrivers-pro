@@ -35,8 +35,8 @@ export interface DataScore {
 
 export const DATA_SCALE = 1.3;
 
-/** Dia em que o modelo atual entrou em vigor: pontuações anteriores não são comparáveis. */
-export const MODEL_SINCE = "2026-12-28";
+/** Primeiro dia completo do modelo atual: pontuações anteriores não são comparáveis. */
+export const MODEL_SINCE = "2026-12-31";
 
 function zScores(values: number[]): number[] {
   const mean = values.reduce((s, v) => s + v, 0) / values.length;

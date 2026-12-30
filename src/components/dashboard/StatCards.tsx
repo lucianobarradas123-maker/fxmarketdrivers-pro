@@ -57,7 +57,7 @@ export function favoredBy(index: number): string {
 function RiskStat({ risk }: { risk: D["risk"] }) {
   if (!risk) {
     return (
-      <Stat label={<Label>Sentimento de risco</Label>} note="Fonte indisponível de momento; a força das moedas ignora este componente.">
+      <Stat label={<Label>Sentimento de risco</Label>} note="Fonte indisponível de momento.">
         <p className="text-[28px] font-semibold tracking-tight text-muted">—</p>
       </Stat>
     );

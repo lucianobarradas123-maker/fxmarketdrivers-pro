@@ -31,12 +31,12 @@ async function Currencies() {
     getEvents(SURPRISE_DAYS, 0).catch(() => null), // sem calendário, o resto do ecrã continua a funcionar
   ]);
   const surprises = summarizeSurprises(recent?.events ?? []);
-  const currencies = getMacro(risk, readings);
+  const currencies = getMacro(readings);
   const supabase = await createClient();
   after(() =>
     recordStrength(
       supabase,
-      currencies.map((c) => ({ code: c.code, total: c.total, dataScore: c.dataScore, stancePoints: STANCE_POINTS[c.stance], riskScore: c.riskScore })),
+      currencies.map((c) => ({ code: c.code, total: c.total, dataScore: c.dataScore, stancePoints: STANCE_POINTS[c.stance] })),
     ),
   );
   const today = todayLisbon();
@@ -69,12 +69,12 @@ export default function Page() {
       <Card className="fade-in flex flex-col gap-3">
         <CardHeader id="como" title="Como funciona a pontuação" tag="analise" />
         <p className="text-[13px] text-ink-2">
-          <span className="num text-ink">Total = Dados (−2 a +2) + Banco central (−1 a +1) + Sentimento de risco (−0,5 a +0,5)</span>. Os{" "}
+          <span className="num text-ink">Total = Dados (−2 a +2) + Banco central (−1 a +1)</span>. Os{" "}
           <strong className="text-ink">Dados</strong> comparam cada moeda com as outras sete em dois pontos: <strong className="text-ink">inflação face à meta</strong> (acima da meta pressiona o banco central a subir
           juros) e <strong className="text-ink">emprego</strong> (desemprego a descer em 6 meses = economia mais forte). O nível do juro não conta para a direção: aparece como swap na pré-operação. O{" "}
           <strong className="text-ink">Banco central</strong> é a tua leitura da direção provável da próxima decisão — podes editá-la em cada moeda. O{" "}
-          <strong className="text-ink">Sentimento de risco</strong> dá pontos às moedas-refúgio (JPY, CHF, USD) quando há medo, e às moedas de risco (AUD,
-          NZD, CAD) quando há ganância.
+          <strong className="text-ink">sentimento de risco</strong> não conta: mexe com as moedas no próprio dia (medo favorece JPY, CHF e USD; ganância, AUD, NZD
+          e CAD), mas não antecipa o que fazem a seguir. Fica como contexto.
         </p>
         <p className="text-xs text-faint">
           É contexto para a tua análise, não um sinal de compra ou venda. No Forex conta a diferença entre as duas moedas de um par.

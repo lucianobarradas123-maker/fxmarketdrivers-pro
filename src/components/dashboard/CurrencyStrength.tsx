@@ -12,7 +12,7 @@ export const STANCE_STYLE: Record<BankStance, string> = {
 };
 
 const HELP =
-  "Mede a força relativa de cada moeda segundo a macroeconomia. Soma três partes: os DADOS (inflação face à meta e evolução do emprego, calculados automaticamente com dados da OCDE) e a tua LEITURA do banco central (de restritivo +1 a expansionista −1, em 5 níveis) e o SENTIMENTO DE RISCO (medo favorece JPY, CHF e USD; ganância favorece AUD, NZD e CAD; até ±0,5). Não é um sinal de compra ou venda — é contexto.";
+  "Mede a força relativa de cada moeda segundo a macroeconomia. Soma duas partes: os DADOS (inflação face à meta e evolução do emprego, calculados automaticamente com dados da OCDE) e a tua LEITURA do banco central (de restritivo +1 a expansionista −1, em 5 níveis). Não é um sinal de compra ou venda — é contexto.";
 
 export function CurrencyStrength({ currencies }: { currencies: (CurrencyMacro & { total: number })[] }) {
   return (

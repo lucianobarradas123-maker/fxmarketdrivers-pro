@@ -39,8 +39,8 @@ export interface FeaturedPair {
 }
 
 /** Macro de todas as moedas + os pares com maior divergência (sem preços: servem para escolher o que pedir). */
-export function macroAndFeatured(risk: RiskSentiment | null, readings: Readings) {
-  const macro = getMacro(risk, readings);
+export function macroAndFeatured(readings: Readings) {
+  const macro = getMacro(readings);
   const totalOf = new Map<Currency, number>(macro.map((c) => [c.code, c.total]));
   const ranked = PAIRS.map((pair) => {
     const [b, q] = currenciesOf(pair);
@@ -55,13 +55,12 @@ export function getDashboard(
   readings: Readings,
   bars: Record<string, Bar[]> | null,
 ) {
-  const { macro, featured } = macroAndFeatured(risk, readings);
+  const { macro, featured } = macroAndFeatured(readings);
   const currencies = macro.map((c) => ({
     code: c.code,
     bank: c.bank,
     dataScore: c.dataScore,
     stance: c.stance,
-    riskScore: c.riskScore,
     total: c.total,
   }));
 

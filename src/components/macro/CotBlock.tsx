@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Tag } from "@/components/ui/Card";
+import { COT_RUSH } from "@/lib/stretch";
 import type { CotSummary } from "@/lib/cot";
 
 const n = (x: number) => new Intl.NumberFormat("pt-PT", { signDisplay: "exceptZero" }).format(x);
@@ -49,9 +50,15 @@ export function CotBlock({ s }: { s: CotSummary | null }) {
             <span className="num text-[13px] font-semibold">{s.specIndex ?? "—"}</span>
           </div>
           <Bar index={s.specIndex} />
+          {s.indexChange4w !== null && (
+            <div className="flex items-center justify-between gap-3 text-xs text-muted">
+              <span>Variação em 4 semanas</span>
+              <span className={`num ${Math.abs(s.indexChange4w) >= COT_RUSH ? "font-semibold text-ink" : ""}`}>{n(s.indexChange4w)} pontos</span>
+            </div>
+          )}
           {s.zone !== "normal" && (
             <span className={`self-start rounded border px-2 py-px text-xs ${zoneStyle(s.zone)}`}>
-              {s.zone} — extremos costumam anteceder viragens
+              {s.zone}: lado cheio
             </span>
           )}
           <Link href={`/historico?vista=cot&moedas=${s.code}`} className="text-xs text-up-soft hover:text-ink">

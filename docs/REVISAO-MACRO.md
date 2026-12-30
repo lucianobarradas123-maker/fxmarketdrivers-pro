@@ -58,3 +58,15 @@ IC negativo = o sinal funciona ao contrário. Foram testados ~35 sinais nos dois
 Limites: janelas sobrepostas e pares correlacionados tornam as percentagens menos seguras do que parecem; sem custos de transação;
 o risco semanal usa médias de 10 semanas em vez de 50 dias. Não testado por falta de histórico gratuito: juros a 2 anos,
 probabilidades de mercado para as reuniões, surpresas dos dados, leituras dos bancos centrais.
+
+## Regra do aviso "movimento esticado" (D93)
+Seguir o movimento de 4 semanas do par: acerto 2 semanas depois (n = pares × semanas, sobrepostos).
+
+| Movimento | COT ≥ +40 do mesmo lado | COT 0 a +40 | COT contra |
+|---|---|---|---|
+| < 1× o habitual | 41% (896) | 48% (10 403) | 51% (8 407) |
+| 1–2× | **37% (561)** | 45% (3 977) | 49% (2 227) |
+| ≥ 2× | **34% (237)** | *42% (1 002)* | 49% (430) |
+
+Negrito = nível forte; itálico = moderado. Forte por período (1–2× / ≥ 2×): 30/32%, 44/41%, 30/31%.
+O limite de 40 pontos foi fixado antes de ver os resultados, mas a escolha das células avisadas usou estes dados.

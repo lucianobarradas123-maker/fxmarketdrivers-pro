@@ -72,7 +72,6 @@ export interface MacroSnapshot {
   total: number;
   dataScore: number;
   stancePoints: number;
-  riskScore: number;
 }
 
 /** Dia de hoje em Lisboa (AAAA-MM-DD). */
@@ -84,7 +83,8 @@ export function todayLisbon(): string {
 export async function recordStrength(supabase: SupabaseClient, rows: MacroSnapshot[]): Promise<void> {
   const dia = todayLisbon();
   const { error } = await supabase.from("historico_forca").upsert(
-    rows.map((r) => ({ dia, moeda: r.code, total: r.total, dados: r.dataScore, banco: r.stancePoints, risco: r.riskScore, atualizado_em: new Date().toISOString() })),
+    rows.map((r) => ({ dia, moeda: r.code, total: r.total, dados: r.dataScore, banco: r.stancePoints, risco: 0, // o sentimento de risco já não conta (D92); a coluna guarda os valores antigos
+      atualizado_em: new Date().toISOString() })),
     { onConflict: "user_id,dia,moeda" },
   );
   if (error) console.error("Histórico da força não registado:", error.message);

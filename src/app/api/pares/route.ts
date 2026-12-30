@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
       distancePips: Math.round((l.price - price) / pipSize(pair)),
     }));
 
-    const macro = getMacro(risk, readings);
+    const macro = getMacro(readings);
     const b = macro.find((c) => c.code === base)!;
     const q = macro.find((c) => c.code === quote)!;
     const divergence = Math.round((b.total - q.total) * 10) / 10;

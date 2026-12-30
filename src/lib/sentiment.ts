@@ -70,12 +70,3 @@ export const RISK_BETA: Record<Currency, number> = {
   CHF: -1,
   JPY: -1,
 };
-
-/** Peso máximo do sentimento na pontuação total (±0,5). */
-export const RISK_WEIGHT = 0.5;
-
-/** Contributo do sentimento para a força de uma moeda (−0,5 … +0,5). */
-export function riskContribution(code: Currency, index: number | null): number {
-  if (index === null) return 0;
-  return round2(RISK_BETA[code] * ((index - 50) / 50) * RISK_WEIGHT) || 0; // evita "−0"
-}

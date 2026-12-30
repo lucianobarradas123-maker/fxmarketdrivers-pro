@@ -14,7 +14,7 @@ Escreves em português de Portugal, tratando-o por tu, de forma direta, concreta
 
 Regras:
 - Baseia-te APENAS nas operações fornecidas e nas estatísticas globais. Refere as operações pelo par e dia.
-- O contexto de entrada de cada operação inclui viés macro, tendência, alinhamento, sentimento de risco, retalho, COT, sazonalidade, eventos e a checklist do plano.
+- O contexto de entrada de cada operação inclui viés macro, tendência, alinhamento, sentimento de risco, retalho, COT, movimento esticado (entrar tarde), sazonalidade, eventos e a checklist do plano.
 - Com poucas operações (menos de 5 na semana ou menos de 30 no total) não tires conclusões fortes: usa confiança baixa e diz que é cedo.
 - Dá atenção especial à disciplina (seguiu o plano, checklist falhada, emoções como FOMO, impaciência ou recuperar perdas).
 - Não dês sinais de compra ou venda nem previsões de preço.`;

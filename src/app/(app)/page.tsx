@@ -23,7 +23,7 @@ import { getAlerts } from "@/lib/alerts-data";
 /** Depende das leituras do utilizador → carrega dentro de Suspense. */
 async function Dashboard() {
   const [risk, retail, readings] = await Promise.all([getRiskSentimentSafe(), getRetailSentimentSafe(), getReadings()]);
-  const { featured } = macroAndFeatured(risk, readings);
+  const { featured } = macroAndFeatured(readings);
   const batch = await dailyBarsBatch(featured.map((f) => f.pair));
   if ("error" in batch) console.error("Preços dos pares em destaque indisponíveis:", batch.error);
   const d = getDashboard(risk, retail, readings, "error" in batch ? null : batch);
@@ -35,7 +35,7 @@ async function Dashboard() {
   after(() =>
     recordStrength(
       supabase,
-      d.currencies.map((c) => ({ code: c.code, total: c.total, dataScore: c.dataScore, stancePoints: STANCE_POINTS[c.stance], riskScore: c.riskScore })),
+      d.currencies.map((c) => ({ code: c.code, total: c.total, dataScore: c.dataScore, stancePoints: STANCE_POINTS[c.stance] })),
     ),
   );
   return (

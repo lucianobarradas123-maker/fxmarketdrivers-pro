@@ -104,6 +104,9 @@ _Última atualização: 06/11/2026 · Fase atual: 5 — Desenvolvimento · Fase 
 | D89 | Surpresas: real − previsão de cada dado, com leitura a favor/contra e tamanho (ligeira/clara/forte, por comparação com surpresas típicas aproximadas em src/lib/surprise.ts); no Calendário e no Macro (45 dias); fora da pontuação | Pedido do utilizador. Sem histórico suficiente para testar: rever quando houver ~100 dados. |
 | D90 | Taxa de juro e próxima reunião editáveis em "Editar leitura" (migração 0008). A edição prevalece sobre a ficha; o BIS só a substitui com dados mais de 7 dias posteriores | API do BIS em baixo desde 26/12 (também a partir do GitHub). Sem a data da próxima reunião, o aviso "por rever" deixava de funcionar após a primeira. |
 | D91 | BIS posto de parte: sai da tarefa automática e da Ajuda; as taxas são editadas na app (D90). O código (`npm run data:rates`) fica guardado, sem uso | Decisão do utilizador; API em baixo desde 26/12. |
+| D92 | Sentimento de risco sai da pontuação macro; fica como contexto e aviso | Teste 2004–2026: explica a mesma semana, não antecipa a seguinte. Aprovado pelo utilizador. |
+| D93 | Aviso "movimento esticado" na pré-operação. Forte: movimento de 4 semanas ≥ 1× o habitual e índice COT ≥ +40 pontos do mesmo lado. Moderado: ≥ 2× e especuladores não contra. Guardado na operação; 13.ª estatística do diário | Teste 2004–2026: segui-lo acertou 36% e 42% (docs/REVISAO-MACRO.md). Aprovado pelo utilizador. |
+| D94 | Textos do COT: os extremos deixam de prometer viragens | O teste não o confirmou. |
 | D8 | Diário com registo manual rápido na 1.ª versão; importação MT fica para depois | Com 1–2 operações/semana, registo manual é viável e mais rico. |
 
 ## Conceito em formação
@@ -157,7 +160,7 @@ e mede com dados reais o que funciona (ou não) para o utilizador.
 - [x] Registo de surpresas (valor esperado vs. real) no Calendário e no Macro
 - [ ] Testar se as surpresas antecipam o preço (quando houver ~100 dados)
 - [x] Taxas de juro editáveis na app, testado pelo utilizador (BIS posto de parte)
-- [ ] Decidir: sentimento de risco fora da pontuação; aviso de movimento esticado (preço + COT) — ver docs/REVISAO-MACRO.md
+- [x] Sentimento de risco fora da pontuação; aviso de movimento esticado (preço + COT)
 - [x] Sazonalidade na pré-operação + revisão semanal com IA + alertas (construídos); 125 testes; migração 0007 aplicada; 21 verificações de segurança OK
 - [x] Sazonalidade (pedido do utilizador): separador no Histórico com mapa de calor 8 moedas × 12 meses, cartões "Este mês"/"Próximo mês", vista por par (28 pares) com barras e % de anos em alta; 112 testes — testado pelo utilizador
 - [x] COT — compras vs vendas (pedido do utilizador): decomposição semanal da posição líquida em compras/vendas abertas e fechadas, por participante; classificação automática; gráfico de 3 painéis + tabela de 8 semanas no Histórico; linha "na semana" no Macro; 106 testes

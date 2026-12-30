@@ -274,7 +274,7 @@ function Currencies({ initial }: { initial: Currency[] }) {
           id="g-macro"
           title="Força macro (pontuação da app, −3 a +3)"
           tag="analise"
-          help="A pontuação total que vês no painel e no ecrã Macro (dados + a tua leitura do banco central + sentimento de risco), registada uma vez por dia quando abres a app. Compara com a força pelo preço: se a macro antecipa o mercado, as linhas de cima acabam por seguir as de baixo."
+          help="A pontuação total que vês no painel e no ecrã Macro (dados + a tua leitura do banco central), registada uma vez por dia quando abres a app. Compara com a força pelo preço: se a macro antecipa o mercado, as linhas de cima acabam por seguir as de baixo."
         />
         {macroDays >= 2 ? (
           <LineChart lines={macroLines} hlines={zero} precision={1} height={300} ariaLabel="Gráfico da força macro das moedas" />
@@ -285,7 +285,7 @@ function Currencies({ initial }: { initial: Currency[] }) {
               : "O registo começa hoje, ao abrires o painel ou o ecrã Macro. O gráfico aparece a partir do segundo dia."}
           </p>
         )}
-        {macroDays > 0 && <p className="px-2 text-[11px] text-faint">{macroDays} dia(s) registados · os dias em que não abres a app ficam ligados por uma linha. A 28/12/2026 o juro saiu da pontuação: os valores anteriores não são diretamente comparáveis.</p>}
+        {macroDays > 0 && <p className="px-2 text-[11px] text-faint">{macroDays} dia(s) registados · os dias em que não abres a app ficam ligados por uma linha. O juro (28/12/2026) e o sentimento de risco (31/12/2026) saíram da pontuação: os valores anteriores não são diretamente comparáveis.</p>}
       </Card>
       {data && <p className="text-[11px] text-faint">{data.source}</p>}
       {sel.length === 1 && last && <p className="text-xs text-faint">Dica: escolhe outra moeda para comparar (por exemplo, a outra moeda do par que estás a analisar).</p>}
@@ -406,7 +406,7 @@ function CotHistory({ initial }: { initial: Currency[] }) {
           id="g-cot"
           title={measure === "indice" ? "Índice COT (0 = mais vendidos em 3 anos · 100 = mais comprados)" : "Posição líquida (contratos de futuros)"}
           tag="informacao"
-          help="Posicionamento semanal nos futuros de moedas (CFTC). O índice COT compara a posição de cada semana com o mínimo e o máximo das 156 semanas anteriores. Acima de 90 ou abaixo de 10 = extremo: o mercado está 'cheio' de um lado, o que costuma anteceder viragens. Fora dos extremos, o posicionamento tende a acompanhar a tendência."
+          help="Posicionamento semanal nos futuros de moedas (CFTC). O índice COT compara a posição de cada semana com o mínimo e o máximo das 156 semanas anteriores. Acima de 90 ou abaixo de 10 = extremo: o mercado está 'cheio' de um lado. Sozinho, um extremo raramente antecipou viragens; uma mudança rápida em 4 semanas diz mais: a moeda tende a ceder a seguir."
         />
         {lines.some((l) => l.data.length) ? (
           <LineChart lines={lines} hlines={hl} precision={0} range={measure === "indice" ? RANGE_0_100 : undefined} ariaLabel="Gráfico do posicionamento COT ao longo do tempo" />

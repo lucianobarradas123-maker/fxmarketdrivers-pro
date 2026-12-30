@@ -127,6 +127,8 @@ export interface CotSummary {
   specChange: number;
   specIndex: number | null;
   zone: CotZone;
+  /** Variação do índice em 4 semanas (pontos); null sem histórico. */
+  indexChange4w: number | null;
   lev: { net: number; index: number | null } | null;
   am: { net: number; index: number | null } | null;
   oi: number;
@@ -139,6 +141,7 @@ export function summarizeCot(code: Currency, weeks: CotWeek[]): CotSummary | nul
   const last = weeks.at(-1)!;
   const prev = weeks.at(-2);
   const specIndex = cotIndex(weeks.map((w) => w.spec));
+  const indexBefore = cotIndex(weeks.slice(0, -4).map((w) => w.spec));
   const levs = weeks.filter((w) => w.lev !== null).map((w) => w.lev!);
   const ams = weeks.filter((w) => w.am !== null).map((w) => w.am!);
   return {
@@ -148,6 +151,7 @@ export function summarizeCot(code: Currency, weeks: CotWeek[]): CotSummary | nul
     specChange: prev ? last.spec - prev.spec : 0,
     specIndex,
     zone: cotZone(specIndex),
+    indexChange4w: indexBefore === null || specIndex === null ? null : specIndex - indexBefore,
     lev: last.lev === null ? null : { net: last.lev, index: cotIndex(levs) },
     am: last.am === null ? null : { net: last.am, index: cotIndex(ams) },
     oi: last.oi,
@@ -158,7 +162,7 @@ export function summarizeCot(code: Currency, weeks: CotWeek[]): CotSummary | nul
 /**
  * Leitura de uma operação face ao COT. Comprar o par = comprar a base e vender a cotada.
  * "A favor de um extremo": juntas-te ao lado já cheio (ex.: comprar uma moeda em extremo comprador).
- * "Contra um extremo": vais contra o lado cheio (é aqui que os extremos costumam dar viragens).
+ * "Contra um extremo": vais contra o lado cheio (no teste de 2004–2026 os extremos, sozinhos, quase não anteciparam viragens).
  */
 export type CotTradeRead = "a favor de um extremo" | "contra um extremo" | "sem extremo";
 

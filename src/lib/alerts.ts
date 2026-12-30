@@ -39,7 +39,7 @@ export function cotAlerts(weeks: Partial<Record<Currency, CotWeek[]>>): Alert[] 
       key: `cot:${c}:${zone}:${w[start].date}`,
       kind: "cot",
       title: `${c}: COT em ${zone} (${idx.at(-1)})`,
-      detail: `Especuladores no ${zone === "extremo comprador" ? "máximo" : "mínimo"} de 3 anos${weeksIn > 1 ? ` há ${weeksIn} semanas` : " (nova esta semana)"}. Lado cheio: costuma anteceder viragens.`,
+      detail: `Especuladores no ${zone === "extremo comprador" ? "máximo" : "mínimo"} de 3 anos${weeksIn > 1 ? ` há ${weeksIn} semanas` : " (nova esta semana)"}. Lado cheio: contexto, não sinal de viragem.`,
       since: w[start].date,
       href: `/historico?vista=cot&moedas=${c}`,
       tone: zone === "extremo comprador" ? "down" : "up",

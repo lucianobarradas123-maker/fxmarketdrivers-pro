@@ -39,6 +39,7 @@ export interface EntryContext {
   eventsSoon?: number;
   price?: number;
   cot?: { base: number | null; quote: number | null; read: "a favor de um extremo" | "contra um extremo" | "sem extremo" } | null;
+  stretch?: { size: number; level: "forte" | "moderado" | null; read: "a seguir" | "contra" | "sem movimento esticado" } | null;
   seasonal?: { avg: number; positivePct: number; years: number; read: "a favor" | "contra" | "sem padrão" } | null;
 }
 
@@ -193,6 +194,16 @@ export const DIMENSIONS: { id: string; title: string; question: string; keyOf: (
       const r = t.contexto.cot?.read;
       if (!r) return null;
       return r === "contra um extremo" ? "Contra um extremo" : r === "a favor de um extremo" ? "A favor de um extremo" : "Sem extremo";
+    },
+  },
+  {
+    id: "esticado",
+    title: "Movimento esticado",
+    question: "Entrar tarde num movimento custa-te dinheiro?",
+    keyOf: (t) => {
+      const r = t.contexto.stretch?.read;
+      if (!r) return null;
+      return r === "a seguir" ? "A seguir o movimento" : r === "contra" ? "Contra o movimento" : "Sem movimento esticado";
     },
   },
   {
