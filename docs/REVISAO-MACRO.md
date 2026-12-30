@@ -35,3 +35,26 @@ O juro saiu da pontuação. Escala 1,5 → 1,3 para manter a amplitude (desvio 0
 
 Limites: a escolha foi feita com os mesmos dados do teste, por isso a melhoria real pode ser menor; não testa a leitura dos bancos centrais nem o sentimento de risco (sem histórico), nem prazos de dias;
 usa dados revistos; desemprego só cobre 194 dos 262 meses.
+
+# Segundo teste: dados que podiam estar a faltar (30/12/2026)
+
+Semanal, jan. 2004 – dez. 2026 (~1190 semanas), 8 moedas; IC contra o retorno relativo nas 2 semanas seguintes.
+IC negativo = o sinal funciona ao contrário. Foram testados ~35 sinais nos dois estudos: exige-se t acima de ~3 para levar a sério.
+
+| Sinal | IC 2 sem. (t) | 2004–11 / 2012–19 / 2020–26 |
+|---|---|---|
+| **COT: variação em 4 semanas** | **−0,061 (−3,5)** | −0,063 / −0,076 / −0,043 |
+| idem, descontado o preço | −0,047 (−2,8) | −0,052 / −0,065 / −0,023 |
+| Preço: variação em 4 semanas | −0,049 (−2,8) | −0,029 / −0,054 / −0,065 |
+| COT: índice de 3 anos (usado na app) | −0,027 (−1,5) | +0,044 / −0,055 / −0,040 |
+| Sentimento de risco (usado na pontuação) | −0,042 (−2,0) | +0,006 / −0,068 / −0,068 |
+
+- Pares: seguir um movimento de 4 semanas acertou, 2 semanas depois, 49,9% (< 0,5 desvios), 48,0% (0,5–1), 46,1% (1–2), 43,3% (≥ 2).
+- Entrada do COT em extremo: ≥ 90 → a moeda sobe em 52% das vezes em 4 semanas; ≤ 10 → 46%. Não antecede viragens com clareza.
+- Risco e matérias-primas explicam a MESMA semana (S&P 500 × sensibilidade: IC +0,176; petróleo–CAD: +0,26; cobre–AUD: +0,35),
+  mas a variação passada não previu a seguinte.
+- Mensal: inflação subjacente (IC 1 mês +0,035) não melhora a inflação total (+0,043); PIB homólogo +0,020 (t 0,8).
+
+Limites: janelas sobrepostas e pares correlacionados tornam as percentagens menos seguras do que parecem; sem custos de transação;
+o risco semanal usa médias de 10 semanas em vez de 50 dias. Não testado por falta de histórico gratuito: juros a 2 anos,
+probabilidades de mercado para as reuniões, surpresas dos dados, leituras dos bancos centrais.
