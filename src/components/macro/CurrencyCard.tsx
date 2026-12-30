@@ -2,6 +2,7 @@ import { Tag } from "@/components/ui/Card";
 import { STANCE_STYLE } from "@/components/dashboard/CurrencyStrength";
 import { decimal, signed } from "@/lib/format";
 import type { getMacro } from "@/lib/macro/build";
+import { rateToInput } from "@/lib/macro/facts";
 import type { PendingReview } from "@/lib/macro/review";
 import { STANCE_LABEL, STANCE_POINTS } from "@/lib/macro/score";
 import { RISK_BETA } from "@/lib/sentiment";
@@ -69,7 +70,7 @@ function riskRole(beta: number) {
   return "moeda-refúgio";
 }
 
-export function CurrencyCard({ c, rank, riskLabel, cot, pending, surprises }: { c: C; rank: number; riskLabel: string | null; cot: CotSummary | null; pending: PendingReview | null; surprises: SurpriseSummary | null }) {
+export function CurrencyCard({ c, rank, riskLabel, cot, pending, surprises, today }: { c: C; rank: number; riskLabel: string | null; cot: CotSummary | null; pending: PendingReview | null; surprises: SurpriseSummary | null; today: string }) {
   const unDelta = Math.round((c.macro.unemployment.value - c.macro.unemployment.sixMonthsAgo) * 10) / 10;
   return (
     <article aria-labelledby={`cur-${c.code}`} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
@@ -97,7 +98,7 @@ export function CurrencyCard({ c, rank, riskLabel, cot, pending, surprises }: { 
         <dl className="mt-1">
           <Row label="Taxa de juro">
             <span className="num">{c.rateLabel}</span>
-            <span className="text-muted"> · {c.rateSource.kind === "bis" ? `BIS, ${date(c.rateSource.asOf!)}` : "manual"}</span>
+            <span className="text-muted"> · {c.rateSource.kind === "bis" ? `BIS, ${date(c.rateSource.asOf!)}` : c.rateSource.kind === "app" ? `editada por ti, ${date(c.rateSource.asOf!)}` : "manual"}</span>
           </Row>
           <Row label={`Inflação (${c.macro.inflation.measure})`}>
             <span className="num">{decimal(c.macro.inflation.value, 1)}%</span>
@@ -121,8 +122,8 @@ export function CurrencyCard({ c, rank, riskLabel, cot, pending, surprises }: { 
             {c.lastDecision.text}
           </Row>
           <Row label="Próxima reunião">
-            {c.rateSource.asOf && c.nextMeeting <= c.rateSource.asOf ? (
-              <span className="text-muted">a confirmar (a de {date(c.nextMeeting)} já passou)</span>
+            {c.nextMeeting < today ? (
+              <span className="text-muted">por indicar (a de {date(c.nextMeeting)} já passou)</span>
             ) : (
               <span className="num">{date(c.nextMeeting)}</span>
             )}
@@ -164,10 +165,10 @@ export function CurrencyCard({ c, rank, riskLabel, cot, pending, surprises }: { 
               <span className="font-semibold">Por rever: </span>
               {pending.resultKnown
                 ? `o ${c.bank} reuniu a ${date(pending.meeting)} (${c.lastDecision.text}).`
-                : `reunião do ${c.bank} a ${date(pending.meeting)}. Confirma o resultado; a taxa acima pode estar desatualizada.`}
+                : `reunião do ${c.bank} a ${date(pending.meeting)}. Em “Editar leitura”, atualiza a taxa e a próxima reunião.`}
             </p>
           )}
-          <ReadingEditor code={c.code} bank={c.bank} stance={c.stance} reasoning={c.reasoning} pending={pending !== null} />
+          <ReadingEditor code={c.code} bank={c.bank} stance={c.stance} reasoning={c.reasoning} pending={pending !== null} rate={rateToInput(c.code, c.rate)} nextMeeting={c.nextMeeting} />
         </div>
         <div className="flex flex-col gap-1 rounded-lg bg-inset p-3">
           <div className="flex items-center justify-between gap-2">

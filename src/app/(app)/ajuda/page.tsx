@@ -120,7 +120,7 @@ export default function AjudaPage() {
           rows={[
             ["Força macro (−3 a +3)", "Dados oficiais (inflação vs. meta, emprego) + a tua leitura do banco central + sentimento de risco.", "Conta a diferença entre as duas moedas do par: quanto maior, mais forte o viés."],
             ["Swap estimado", "Diferença entre as taxas dos dois bancos centrais, a favor ou contra a tua operação.", "Conta sobretudo em operações de vários dias. Não inclui a margem da corretora: confirma o valor real no MT5."],
-            ["Leitura por rever", "Houve reunião do banco central depois da tua última revisão da leitura.", "No Macro, carrega em “Mantém-se” ou edita a leitura. Até lá, não te fies no viés dessa moeda."],
+            ["Leitura por rever", "Houve reunião do banco central depois da tua última revisão da leitura.", "No Macro, carrega em “Mantém-se” ou edita a leitura, a taxa e a data da próxima reunião. Até lá, não te fies no viés dessa moeda."],
             ["Surpresa", "Valor real menos a previsão, e se isso costuma favorecer a moeda. Aparece no Calendário e no Macro (últimos 45 dias).", "É a novidade que costuma mover o preço no curto prazo. Ainda não entra na pontuação: primeiro juntamos dados para testar se ajuda."],
             ["Viés do par", "Altista / baixista / neutro, a partir da diferença de força (≥ 1 ponto).", "Contexto de fundo, não um sinal de entrada."],
             ["Alinhamento", "Viés macro vs. tendência técnica.", "“Alinhado” = macro e técnica no mesmo sentido; “Conflito” = cuidado."],
@@ -142,7 +142,7 @@ export default function AjudaPage() {
           head={["Dado", "Fonte", "Atualização", "Nota"]}
           rows={[
             ["Inflação e desemprego", "OCDE", "Automática, segundas e quintas", "Publicados com 1–3 meses de atraso; a app marca “ANTIGO” se > 4 meses."],
-            ["Taxas de juro", "BIS (taxas de referência dos bancos centrais)", "Automática às segundas e quintas", "Atraso de alguns dias após cada reunião; o cartão de cada moeda mostra a data dos dados."],
+            ["Taxas de juro", "Tu, em “Editar leitura” no Macro, ou BIS (automático às segundas e quintas)", "Após cada reunião", "A taxa que editares vale até o BIS ter dados mais de 7 dias posteriores. O cartão mostra a origem."],
             ["Leitura dos bancos centrais", "Tu (manual)", "Após cada reunião", "Podes usar a análise de IA como apoio."],
             ["Preços (D1, H4, H1)", "Twelve Data", "D1 diária; H4/H1 a cada ~15 min", "Não são os preços da IC Markets (diferenças pequenas)."],
             ["Conversão do pip para EUR", "BCE (taxas de referência)", "Diária (~16h CET)", "Diferença tipicamente < 0,2% no valor do pip."],

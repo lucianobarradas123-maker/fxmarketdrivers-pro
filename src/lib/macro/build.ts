@@ -5,6 +5,7 @@ import policyRates from "@/data/policy-rates.json";
 import { applyRates, type PolicyRate } from "./rates";
 import type { BankStance, Currency } from "@/lib/data/types";
 import { computeDataScores, monthsBehind, type MacroSnapshotEntry } from "./data-score";
+import { applyFacts, type FactsOverride } from "./facts";
 import { STANCE_POINTS } from "./score";
 import { riskContribution, type RiskSentiment } from "@/lib/sentiment";
 
@@ -24,6 +25,8 @@ export interface ReadingOverride {
   stance: BankStance;
   reasoning: string;
   updatedAt: string;
+  /** Taxa e próxima reunião editadas na app (D90); null = usar a ficha/BIS. */
+  facts: FactsOverride | null;
 }
 export type Readings = Partial<Record<Currency, ReadingOverride>>;
 
@@ -34,8 +37,9 @@ export type Readings = Partial<Record<Currency, ReadingOverride>>;
  */
 export function getMacro(risk: RiskSentiment | null = null, readings: Readings = {}) {
   const scores = computeDataScores(BANKS, entries);
-  return BANKS.map((base) => {
-    const o = readings[base.code];
+  return BANKS.map((bank) => {
+    const o = readings[bank.code];
+    const base = applyFacts(bank, o?.facts ?? null, RATES_REVIEWED_AT);
     const b = o
       ? { ...base, stance: o.stance, reasoning: o.reasoning, reviewedAt: o.updatedAt.slice(0, 10), editedInApp: true }
       : { ...base, reviewedAt: base.reviewedAt ?? BANKS_REVIEWED_AT, editedInApp: false };

@@ -52,7 +52,7 @@ async function Currencies() {
       <RiskPanel risk={risk} />
       <section aria-label="Moedas" className="fade-in grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4">
         {currencies.map((c, i) => (
-          <CurrencyCard key={c.code} c={c} rank={i + 1} riskLabel={risk?.label ?? null} cot={cot?.summaries[c.code] ?? null} pending={pendingReview(c, today)} surprises={surprises[c.code] ?? null} />
+          <CurrencyCard key={c.code} c={c} rank={i + 1} riskLabel={risk?.label ?? null} cot={cot?.summaries[c.code] ?? null} pending={pendingReview(c, today)} surprises={surprises[c.code] ?? null} today={today} />
         ))}
       </section>
     </>

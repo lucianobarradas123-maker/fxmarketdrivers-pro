@@ -102,6 +102,7 @@ _Última atualização: 06/11/2026 · Fase atual: 5 — Desenvolvimento · Fase 
 | D87 | Aviso "por rever" quando há reunião do banco central depois da última revisão da leitura (Macro e pré-operação), com botão "Mantém-se" | Uma leitura velha pesa até ±1 na pontuação. |
 | D88 | Leituras revistas a 28/12: GBP → Lig. restritivo, NZD → Lig. restritivo, AUD → Neutro | Aprovado pelo utilizador; as outras cinco ficam "por rever" até as confirmar. |
 | D89 | Surpresas: real − previsão de cada dado, com leitura a favor/contra e tamanho (ligeira/clara/forte, por comparação com surpresas típicas aproximadas em src/lib/surprise.ts); no Calendário e no Macro (45 dias); fora da pontuação | Pedido do utilizador. Sem histórico suficiente para testar: rever quando houver ~100 dados. |
+| D90 | Taxa de juro e próxima reunião editáveis em "Editar leitura" (migração 0008). A edição prevalece sobre a ficha; o BIS só a substitui com dados mais de 7 dias posteriores | API do BIS em baixo desde 26/12 (também a partir do GitHub). Sem a data da próxima reunião, o aviso "por rever" deixava de funcionar após a primeira. |
 | D8 | Diário com registo manual rápido na 1.ª versão; importação MT fica para depois | Com 1–2 operações/semana, registo manual é viável e mais rico. |
 
 ## Conceito em formação
