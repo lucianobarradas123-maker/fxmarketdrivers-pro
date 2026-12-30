@@ -22,7 +22,7 @@ export function CurrencyStrength({ currencies }: { currencies: (CurrencyMacro & 
         title="Força macro das moedas"
         tag="analise"
         help={HELP}
-        aside="Pontuação = dados + banco central (a tua leitura) + sentimento de risco"
+        aside="Pontuação = dados + banco central (a tua leitura)"
       />
       <div className="hidden items-center gap-x-3.5 sm:flex" aria-hidden="true">
         <div className="w-[110px]" />
